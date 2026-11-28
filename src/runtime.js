@@ -155,6 +155,8 @@
       for (let i = 0; i < cards.length; i++) cards[i].remove();
       const enhanced = document.querySelectorAll('.lm-effort-enhanced');
       for (let i = 0; i < enhanced.length; i++) enhanced[i].classList.remove('lm-effort-enhanced');
+      const xh = document.querySelectorAll('[data-lm-xhigh]');
+      for (let i = 0; i < xh.length; i++) xh[i].removeAttribute('data-lm-xhigh');
     } catch {}
     root.removeAttribute('data-lm-mode');
     root.removeAttribute('data-lm-fx');
@@ -795,12 +797,32 @@
     menu.appendChild(card);
   }
 
+  function syncXHighBadges(scope) {
+    const rootScope = scope && scope.querySelectorAll ? scope : document;
+    try {
+      const spans = rootScope.querySelectorAll(
+        '[data-testid="model-selector-trigger"] span.opacity-70, [data-testid="model-selector-effort-group"] + span.opacity-70'
+      );
+      for (let i = 0; i < spans.length; i++) {
+        const sp = spans[i];
+        const txt = (sp.textContent || '').trim();
+        const isXHigh = /^(extra\s*high|xhigh)$/i.test(txt);
+        if (isXHigh) {
+          if (sp.getAttribute('data-lm-xhigh') !== 'true') sp.setAttribute('data-lm-xhigh', 'true');
+        } else if (sp.hasAttribute('data-lm-xhigh')) {
+          sp.removeAttribute('data-lm-xhigh');
+        }
+      }
+    } catch {}
+  }
+
   function setupEffortSliderEnhancer() {
     if (window.__lm_effort_observer) {
       try { window.__lm_effort_observer.disconnect(); } catch {}
     }
     const scanNode = (rootEl) => {
       if (!rootEl || rootEl.nodeType !== 1) return;
+      syncXHighBadges(rootEl);
       if (rootEl.matches && rootEl.matches(EFFORT_OPT_SELECTOR)) {
         const m = rootEl.closest('[role="menu"]');
         if (m) enhanceEffortMenu(m);
@@ -819,14 +841,23 @@
     scanNode(document.body);
     if (!document.body || typeof MutationObserver !== 'function') return;
     window.__lm_effort_observer = new MutationObserver((muts) => {
+      let needBadgeSync = false;
       for (let i = 0; i < muts.length; i++) {
-        const added = muts[i].addedNodes;
+        const m = muts[i];
+        if (m.type === 'characterData') {
+          if (m.target?.parentElement?.closest?.('[data-testid="model-selector-trigger"]')) {
+            needBadgeSync = true;
+          }
+          continue;
+        }
+        const added = m.addedNodes;
         for (let j = 0; j < added.length; j++) {
           scanNode(added[j]);
         }
       }
+      if (needBadgeSync) syncXHighBadges(document);
     });
-    window.__lm_effort_observer.observe(document.body, { childList: true, subtree: true });
+    window.__lm_effort_observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   // --------------------------------------------------------------------------

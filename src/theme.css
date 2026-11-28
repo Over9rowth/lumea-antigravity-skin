@@ -1916,3 +1916,29 @@ html:not([data-lm-fx="off"]) .lm-effort-slider-card .lm-ef-stars {
   color: var(--lm-ef-accent);
   font-weight: 700;
 }
+
+/* 模型选择器与下拉行中的 Extra High / XHigh 星云紫高亮（致敬 GPT Ultra 变色） */
+[data-testid="model-selector-trigger"][data-model-label*="Extra High" i] span.opacity-70,
+[data-testid="model-selector-trigger"][data-model-label*="XHigh" i] span.opacity-70,
+[data-testid="model-selector-trigger"] span[data-lm-xhigh="true"],
+[data-testid="model-selector-effort-group"] + span[data-lm-xhigh="true"] {
+  opacity: 1 !important;
+  font-weight: 650 !important;
+  color: #8B5CF6 !important;
+  background: linear-gradient(90deg, #5B6CF6 0%, #8B5CF6 52%, #B85CFF 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html[data-lm-mode="dark"] [data-testid="model-selector-trigger"][data-model-label*="Extra High" i] span.opacity-70,
+html[data-lm-mode="dark"] [data-testid="model-selector-trigger"][data-model-label*="XHigh" i] span.opacity-70,
+html[data-lm-mode="dark"] [data-testid="model-selector-trigger"] span[data-lm-xhigh="true"],
+html[data-lm-mode="dark"] [data-testid="model-selector-effort-group"] + span[data-lm-xhigh="true"] {
+  color: #B482FF !important;
+  background: linear-gradient(90deg, #8B80FF 0%, #B482FF 52%, #E28BFF 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 6px rgba(176, 130, 255, 0.34));
+}
