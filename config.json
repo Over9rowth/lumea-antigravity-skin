@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "mode": "auto",
+  "fx": true,
+  "font": "sans",
+  "fontSize": "15.5px",
+  "contextWarnTokens": 220000,
+  "dailyTokenBudget": 0,
+  "features": {
+    "theme": true,
+    "fx": true,
+    "metrics": true,
+    "dashboard": true,
+    "healer": true,
+    "i18n": true,
+    "toolbar": true
+  }
+}

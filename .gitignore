@@ -1,0 +1,8 @@
+daemon.pid
+LumeaDaemon.vbs
+daily_tokens_cache.json
+*.csv
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
