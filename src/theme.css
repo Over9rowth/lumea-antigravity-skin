@@ -391,6 +391,7 @@ aside {
 html[data-lm-mode="light"] .agy-shell,
 html[data-lm-mode="light"] .agy-shell.bg-background {
   background: var(--lm-shell-bg) !important;
+  background-attachment: fixed !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -409,6 +410,20 @@ html[data-lm-mode="light"] aside {
 .bg-sidebar:not(.surface-opaque),
 aside {
   background-color: var(--lm-sidebar) !important;
+}
+
+/* 侧栏吸顶分组标题（项目管理 / 对话管理）：实体遮蔽滚动穿字，同时与底幕无缝融合 */
+html[data-lm-mode="light"] .bg-sidebar:has(> div > [class*="group/section-header"]),
+html[data-lm-mode="light"] .bg-sidebar:has(> [class*="group/section-header"]),
+html[data-lm-mode="light"] [class*="group/section-header"].bg-sidebar {
+  background: var(--lm-shell-bg) !important;
+  background-attachment: fixed !important;
+}
+
+html[data-lm-mode="dark"] .bg-sidebar:has(> div > [class*="group/section-header"]),
+html[data-lm-mode="dark"] .bg-sidebar:has(> [class*="group/section-header"]),
+html[data-lm-mode="dark"] [class*="group/section-header"].bg-sidebar {
+  background-color: #050508 !important;
 }
 
 html[data-lm-mode] .surface-opaque,
