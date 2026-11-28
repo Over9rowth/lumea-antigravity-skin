@@ -71,7 +71,7 @@
       try { window.__lm_aurora_stop(); } catch {}
       window.__lm_aurora_stop = null;
     }
-    for (const k of ['__lm_i18n_observer', '__lm_composer_ro', '__lm_footer_mo', '__lm_body_class_observer']) {
+    for (const k of ['__lm_i18n_observer', '__lm_composer_ro', '__lm_footer_mo', '__lm_body_class_observer', '__lm_effort_observer']) {
       if (window[k]) {
         try { window[k].disconnect(); } catch {}
         window[k] = null;
@@ -150,6 +150,12 @@
       const el = document.getElementById(id);
       if (el) el.remove();
     }
+    try {
+      const cards = document.querySelectorAll('.lm-effort-slider-card');
+      for (let i = 0; i < cards.length; i++) cards[i].remove();
+      const enhanced = document.querySelectorAll('.lm-effort-enhanced');
+      for (let i = 0; i < enhanced.length; i++) enhanced[i].classList.remove('lm-effort-enhanced');
+    } catch {}
     root.removeAttribute('data-lm-mode');
     root.removeAttribute('data-lm-fx');
     root.removeAttribute('data-lm-font');
@@ -599,6 +605,246 @@
       host.insertBefore(dock, settingsBtn);
     }
     if (dirty) applyVisualPrefs();
+  }
+
+  // --------------------------------------------------------------------------
+  // 3.5 GPT 风格星云推理强度滑块 (.lm-effort-slider-card)
+  // --------------------------------------------------------------------------
+  function tierForEffortIndex(idx, count) {
+    if (count <= 1) return 3;
+    if (count === 2) return idx === 0 ? 1 : 3;
+    if (count === 3) return idx === 0 ? 0 : idx === 1 ? 1 : 3;
+    return Math.min(3, Math.max(0, Math.round((idx / (count - 1)) * 3)));
+  }
+
+  function makeEffortSvg(pathD, viewBox = '0 0 16 16') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('width', '15');
+    svg.setAttribute('height', '15');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', pathD);
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '1.4');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(p);
+    return svg;
+  }
+
+  function enhanceEffortMenu(menu) {
+    if (!menu || menu.querySelector('.lm-effort-slider-card')) return;
+    const header = menu.querySelector('[data-testid="model-selector-effort-header"]');
+    if (!header) return;
+    const radios = Array.from(menu.querySelectorAll('[role="menuitemradio"]'));
+    if (radios.length < 2) return;
+
+    const options = radios.map((el) => {
+      const optSpan = el.querySelector('[data-testid="model-selector-effort-option"]');
+      const label = (optSpan ? optSpan.textContent : el.textContent || '').trim();
+      const key = ((optSpan && optSpan.getAttribute('data-effort')) || label).toLowerCase();
+      return { el, label, key };
+    });
+
+    let activeIdx = radios.findIndex((el) => el.getAttribute('aria-checked') === 'true');
+    if (activeIdx < 0) activeIdx = 0;
+
+    const openGroup = document.querySelector(
+      '[role="menuitem"][data-popup-open] [data-model-base], [role="menuitem"][aria-expanded="true"] [data-model-base]'
+    );
+    const modelName = (openGroup && openGroup.getAttribute('data-model-base')) || 'Thinking Effort';
+
+    const card = document.createElement('div');
+    card.className = 'lm-effort-slider-card';
+    for (const evName of ['mousedown', 'pointerdown', 'click']) {
+      card.addEventListener(evName, (e) => e.stopPropagation());
+    }
+
+    const top = document.createElement('div');
+    top.className = 'lm-ef-top';
+
+    const fastBtn = document.createElement('button');
+    fastBtn.type = 'button';
+    fastBtn.className = 'lm-ef-quick-btn';
+    fastBtn.title = '切换至最低消耗 / 最快响应';
+    fastBtn.appendChild(makeEffortSvg('M9.2 1.8L3.8 9.2h4.1L6.8 14.2l5.4-7.4H8.1z'));
+
+    const badge = document.createElement('div');
+    badge.className = 'lm-ef-badge';
+    const levelEl = document.createElement('div');
+    levelEl.className = 'lm-ef-level';
+    const modelEl = document.createElement('div');
+    modelEl.className = 'lm-ef-model';
+    modelEl.textContent = `${modelName} ›`;
+    badge.appendChild(levelEl);
+    badge.appendChild(modelEl);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'lm-ef-quick-btn';
+    resetBtn.title = '恢复默认均衡档位';
+    resetBtn.appendChild(makeEffortSvg('M3.2 7.2A5.2 5.2 0 1 1 4.5 11.4M3.2 3.8v3.4h3.4'));
+
+    top.appendChild(fastBtn);
+    top.appendChild(badge);
+    top.appendChild(resetBtn);
+
+    const track = document.createElement('div');
+    track.className = 'lm-ef-track';
+    const dots = document.createElement('div');
+    dots.className = 'lm-ef-dots';
+    for (let i = 0; i < options.length; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'lm-ef-dot';
+      dots.appendChild(dot);
+    }
+
+    const fill = document.createElement('div');
+    fill.className = 'lm-ef-fill';
+    const stars = document.createElement('div');
+    stars.className = 'lm-ef-stars';
+    const thumb = document.createElement('div');
+    thumb.className = 'lm-ef-thumb';
+    fill.appendChild(stars);
+    fill.appendChild(thumb);
+    track.appendChild(dots);
+    track.appendChild(fill);
+
+    const labelsRow = document.createElement('div');
+    labelsRow.className = 'lm-ef-labels';
+    const stepBtns = options.map((opt, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lm-ef-step-btn';
+      b.textContent = opt.label.replace(/^Extra High$/i, 'XHigh');
+      b.title = opt.label;
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        activeIdx = idx;
+        updateVisual(idx, null);
+        options[idx].el.click();
+      });
+      labelsRow.appendChild(b);
+      return b;
+    });
+
+    function updateVisual(idx, dragRatio = null) {
+      const count = options.length;
+      const tier = tierForEffortIndex(idx, count);
+      const frac = dragRatio !== null ? Math.min(1, Math.max(0, dragRatio)) : (count > 1 ? idx / (count - 1) : 1);
+      card.setAttribute('data-tier', String(tier));
+      levelEl.textContent = options[idx].label;
+      fill.style.width = `calc(30px + (100% - 30px) * ${frac.toFixed(4)})`;
+      for (let i = 0; i < stepBtns.length; i++) {
+        stepBtns[i].setAttribute('data-active', i === idx ? 'true' : 'false');
+      }
+    }
+
+    let dragging = false;
+    let dragIdx = activeIdx;
+    function calcFromPointer(clientX) {
+      const rect = track.getBoundingClientRect();
+      const usable = Math.max(1, rect.width - 30);
+      const frac = Math.min(1, Math.max(0, (clientX - rect.left - 15) / usable));
+      const idx = Math.round(frac * (options.length - 1));
+      return { frac, idx };
+    }
+
+    track.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      card.setAttribute('data-dragging', 'true');
+      try { track.setPointerCapture(e.pointerId); } catch {}
+      const { frac, idx } = calcFromPointer(e.clientX);
+      dragIdx = idx;
+      updateVisual(idx, frac);
+    });
+
+    track.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      const { frac, idx } = calcFromPointer(e.clientX);
+      dragIdx = idx;
+      updateVisual(idx, frac);
+    });
+
+    const endDrag = (commit) => {
+      if (!dragging) return;
+      dragging = false;
+      card.removeAttribute('data-dragging');
+      activeIdx = dragIdx;
+      updateVisual(activeIdx, null);
+      if (commit && options[activeIdx]) {
+        options[activeIdx].el.click();
+      }
+    };
+
+    track.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      endDrag(true);
+    });
+    track.addEventListener('pointercancel', () => endDrag(false));
+
+    fastBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      activeIdx = 0;
+      updateVisual(0, null);
+      options[0].el.click();
+    });
+
+    resetBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const medIdx = options.findIndex((o) => o.key === 'medium');
+      const defIdx = medIdx >= 0 ? medIdx : Math.floor((options.length - 1) / 2);
+      activeIdx = defIdx;
+      updateVisual(defIdx, null);
+      options[defIdx].el.click();
+    });
+
+    updateVisual(activeIdx, null);
+    card.appendChild(top);
+    card.appendChild(track);
+    card.appendChild(labelsRow);
+    menu.classList.add('lm-effort-enhanced');
+    menu.appendChild(card);
+  }
+
+  function setupEffortSliderEnhancer() {
+    if (window.__lm_effort_observer) {
+      try { window.__lm_effort_observer.disconnect(); } catch {}
+    }
+    const existing = document.querySelectorAll('[data-testid="model-selector-effort-header"]');
+    for (let i = 0; i < existing.length; i++) {
+      const m = existing[i].closest('[role="menu"]');
+      if (m) enhanceEffortMenu(m);
+    }
+    if (!document.body || typeof MutationObserver !== 'function') return;
+    window.__lm_effort_observer = new MutationObserver((muts) => {
+      for (let i = 0; i < muts.length; i++) {
+        const added = muts[i].addedNodes;
+        for (let j = 0; j < added.length; j++) {
+          const n = added[j];
+          if (!n || n.nodeType !== 1) continue;
+          if (n.matches && n.matches('[data-testid="model-selector-effort-header"]')) {
+            const m = n.closest('[role="menu"]');
+            if (m) enhanceEffortMenu(m);
+          } else if (n.querySelectorAll) {
+            const hs = n.querySelectorAll('[data-testid="model-selector-effort-header"]');
+            for (let k = 0; k < hs.length; k++) {
+              const m = hs[k].closest('[role="menu"]');
+              if (m) enhanceEffortMenu(m);
+            }
+          }
+        }
+      }
+    });
+    window.__lm_effort_observer.observe(document.body, { childList: true, subtree: true });
   }
 
   // --------------------------------------------------------------------------
@@ -1790,7 +2036,7 @@
     '[data-testid="conversation-row-sidebar"] a[href^="/c/"]',
     '[data-testid="conversation-row-sidebar"] span.truncate',
     '#lm-metrics-pill', '#lm-metrics-tooltip', '#lm-control-dock',
-    '#lm-token-dashboard-backdrop', '#lm-heat-tip'
+    '#lm-token-dashboard-backdrop', '#lm-heat-tip', '.lm-effort-slider-card'
   ].join(', ');
 
   function isExcluded(el) {
@@ -1908,6 +2154,7 @@
   applyVisualPrefs();
   auroraController = setupAuroraCanvas();
   ensureToolbar();
+  setupEffortSliderEnhancer();
   mountMetricsPill();
   renderMetricsPill();
   requestMetricsUpdate();
