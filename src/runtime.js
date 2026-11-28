@@ -617,21 +617,11 @@
     return Math.min(3, Math.max(0, Math.round((idx / (count - 1)) * 3)));
   }
 
-  function makeEffortSvg(pathD, viewBox = '0 0 16 16') {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', viewBox);
-    svg.setAttribute('width', '15');
-    svg.setAttribute('height', '15');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    p.setAttribute('d', pathD);
-    p.setAttribute('stroke', 'currentColor');
-    p.setAttribute('stroke-width', '1.4');
-    p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('stroke-linejoin', 'round');
-    svg.appendChild(p);
-    return svg;
+  function descForEffort(key, tier) {
+    if (key === 'low' || tier === 0) return '极速响应 · 低额度消耗';
+    if (key === 'medium' || tier === 1) return '均衡速度 · 日常推荐';
+    if (key === 'high' || tier === 2) return '深度推理 · 复杂任务';
+    return '极限思考 · 高额度消耗';
   }
 
   const EFFORT_OPT_SELECTOR =
@@ -680,31 +670,23 @@
     const top = document.createElement('div');
     top.className = 'lm-ef-top';
 
-    const fastBtn = document.createElement('button');
-    fastBtn.type = 'button';
-    fastBtn.className = 'lm-ef-quick-btn';
-    fastBtn.title = '切换至最低消耗 / 最快响应';
-    fastBtn.appendChild(makeEffortSvg('M9.2 1.8L3.8 9.2h4.1L6.8 14.2l5.4-7.4H8.1z'));
-
     const badge = document.createElement('div');
     badge.className = 'lm-ef-badge';
+    const badgeHead = document.createElement('div');
+    badgeHead.className = 'lm-ef-badge-head';
     const levelEl = document.createElement('div');
     levelEl.className = 'lm-ef-level';
     const modelEl = document.createElement('div');
     modelEl.className = 'lm-ef-model';
-    modelEl.textContent = `${modelName} ›`;
-    badge.appendChild(levelEl);
-    badge.appendChild(modelEl);
+    modelEl.textContent = modelName;
+    badgeHead.appendChild(levelEl);
+    badgeHead.appendChild(modelEl);
+    const descEl = document.createElement('div');
+    descEl.className = 'lm-ef-desc';
+    badge.appendChild(badgeHead);
+    badge.appendChild(descEl);
 
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.className = 'lm-ef-quick-btn';
-    resetBtn.title = '恢复默认均衡档位';
-    resetBtn.appendChild(makeEffortSvg('M3.2 7.2A5.2 5.2 0 1 1 4.5 11.4M3.2 3.8v3.4h3.4'));
-
-    top.appendChild(fastBtn);
     top.appendChild(badge);
-    top.appendChild(resetBtn);
 
     const track = document.createElement('div');
     track.className = 'lm-ef-track';
@@ -752,6 +734,7 @@
       const frac = dragRatio !== null ? Math.min(1, Math.max(0, dragRatio)) : (count > 1 ? idx / (count - 1) : 1);
       card.setAttribute('data-tier', String(tier));
       levelEl.textContent = options[idx].label;
+      descEl.textContent = descForEffort(options[idx].key, tier);
       fill.style.width = `calc(30px + (100% - 30px) * ${frac.toFixed(4)})`;
       for (let i = 0; i < stepBtns.length; i++) {
         stepBtns[i].setAttribute('data-active', i === idx ? 'true' : 'false');
@@ -803,24 +786,6 @@
       endDrag(true);
     });
     track.addEventListener('pointercancel', () => endDrag(false));
-
-    fastBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      activeIdx = 0;
-      updateVisual(0, null);
-      options[0].el.click();
-    });
-
-    resetBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const medIdx = options.findIndex((o) => o.key === 'medium');
-      const defIdx = medIdx >= 0 ? medIdx : Math.floor((options.length - 1) / 2);
-      activeIdx = defIdx;
-      updateVisual(defIdx, null);
-      options[defIdx].el.click();
-    });
 
     updateVisual(activeIdx, null);
     card.appendChild(top);
