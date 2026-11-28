@@ -504,6 +504,60 @@ html:not([data-lm-fx="off"]) .agy-inset-shell > [data-split-root] > [data-split-
   filter: brightness(1.15) !important;
 }
 
+/* 分屏窗格间隔线：左右分屏纵向渐变丝带 + 上下分屏横向渐变丝带 */
+[data-testid="tiling-splitter"][data-axis="horizontal"]::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: 18px !important;
+  bottom: 18px !important;
+  width: 1.5px !important;
+  height: auto !important;
+  transform: translateX(-50%) !important;
+  border-radius: 999px !important;
+  background: var(--lm-sash-ribbon) !important;
+  background-size: 100% 180% !important;
+  box-shadow: var(--lm-sash-ribbon-glow) !important;
+  opacity: 0.9 !important;
+  pointer-events: none !important;
+  z-index: 50 !important;
+  transition: opacity 180ms ease, width 180ms ease, filter 180ms ease !important;
+}
+
+html:not([data-lm-fx="off"]) [data-testid="tiling-splitter"][data-axis="horizontal"]::after {
+  animation: lm-ribbon-flow 12s ease-in-out infinite !important;
+}
+
+[data-testid="tiling-splitter"][data-axis="horizontal"]:hover::after {
+  width: 2px !important;
+  opacity: 1 !important;
+  filter: brightness(1.15) !important;
+}
+
+[data-testid="tiling-splitter"][data-axis="vertical"]::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 18px !important;
+  right: 18px !important;
+  height: 1.5px !important;
+  width: auto !important;
+  transform: translateY(-50%) !important;
+  border-radius: 999px !important;
+  background: var(--lm-ridge) !important;
+  box-shadow: var(--lm-ridge-glow) !important;
+  opacity: 0.9 !important;
+  pointer-events: none !important;
+  z-index: 50 !important;
+  transition: opacity 180ms ease, height 180ms ease, filter 180ms ease !important;
+}
+
+[data-testid="tiling-splitter"][data-axis="vertical"]:hover::after {
+  height: 2px !important;
+  opacity: 1 !important;
+  filter: brightness(1.15) !important;
+}
+
 .agy-sheet[data-sheet-inset] [data-main-content-body]::after,
 .agy-inset-shell [data-side-panel-body]::after,
 [data-main-content-body]::after {
