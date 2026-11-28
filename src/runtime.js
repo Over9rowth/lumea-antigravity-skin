@@ -634,27 +634,42 @@
     return svg;
   }
 
+  const EFFORT_OPT_SELECTOR =
+    '[data-testid="model-selector-effort-option"], [data-testid="orchestrator-picker-effort"], [role="menuitemradio"] [data-effort]';
+
   function enhanceEffortMenu(menu) {
     if (!menu || menu.querySelector('.lm-effort-slider-card')) return;
-    const header = menu.querySelector('[data-testid="model-selector-effort-header"]');
-    if (!header) return;
     const radios = Array.from(menu.querySelectorAll('[role="menuitemradio"]'));
-    if (radios.length < 2) return;
+    if (radios.length < 2 || !radios.every((el) => !!el.querySelector('[data-effort]'))) return;
 
     const options = radios.map((el) => {
-      const optSpan = el.querySelector('[data-testid="model-selector-effort-option"]');
+      const optSpan = el.querySelector('[data-effort]');
       const label = (optSpan ? optSpan.textContent : el.textContent || '').trim();
       const key = ((optSpan && optSpan.getAttribute('data-effort')) || label).toLowerCase();
       return { el, label, key };
     });
 
-    let activeIdx = radios.findIndex((el) => el.getAttribute('aria-checked') === 'true');
-    if (activeIdx < 0) activeIdx = 0;
+    const openRows = Array.from(
+      document.querySelectorAll('[role="menuitem"][data-popup-open], [role="menuitem"][aria-expanded="true"]')
+    ).filter((el) => !menu.contains(el));
+    const openRow = openRows[openRows.length - 1] || null;
 
-    const openGroup = document.querySelector(
-      '[role="menuitem"][data-popup-open] [data-model-base], [role="menuitem"][aria-expanded="true"] [data-model-base]'
-    );
-    const modelName = (openGroup && openGroup.getAttribute('data-model-base')) || 'Thinking Effort';
+    const modelName =
+      (openRow && openRow.querySelector('[data-model-base]')?.getAttribute('data-model-base')) ||
+      (openRow && openRow.querySelector('span.truncate.text-left')?.textContent?.trim()) ||
+      'Thinking Effort';
+
+    let activeIdx = radios.findIndex((el) => el.getAttribute('aria-checked') === 'true');
+    if (activeIdx < 0 && openRow) {
+      const hint = (openRow.querySelector('span.opacity-70')?.textContent || '').trim().toLowerCase();
+      if (hint) {
+        activeIdx = options.findIndex((o) => o.key === hint || o.label.toLowerCase() === hint);
+      }
+    }
+    if (activeIdx < 0) {
+      const medIdx = options.findIndex((o) => o.key === 'medium');
+      activeIdx = medIdx >= 0 ? medIdx : 0;
+    }
 
     const card = document.createElement('div');
     card.className = 'lm-effort-slider-card';
@@ -819,28 +834,30 @@
     if (window.__lm_effort_observer) {
       try { window.__lm_effort_observer.disconnect(); } catch {}
     }
-    const existing = document.querySelectorAll('[data-testid="model-selector-effort-header"]');
-    for (let i = 0; i < existing.length; i++) {
-      const m = existing[i].closest('[role="menu"]');
-      if (m) enhanceEffortMenu(m);
-    }
+    const scanNode = (rootEl) => {
+      if (!rootEl || rootEl.nodeType !== 1) return;
+      if (rootEl.matches && rootEl.matches(EFFORT_OPT_SELECTOR)) {
+        const m = rootEl.closest('[role="menu"]');
+        if (m) enhanceEffortMenu(m);
+      } else if (rootEl.querySelectorAll) {
+        const opts = rootEl.querySelectorAll(EFFORT_OPT_SELECTOR);
+        const seen = new Set();
+        for (let k = 0; k < opts.length; k++) {
+          const m = opts[k].closest('[role="menu"]');
+          if (m && !seen.has(m)) {
+            seen.add(m);
+            enhanceEffortMenu(m);
+          }
+        }
+      }
+    };
+    scanNode(document.body);
     if (!document.body || typeof MutationObserver !== 'function') return;
     window.__lm_effort_observer = new MutationObserver((muts) => {
       for (let i = 0; i < muts.length; i++) {
         const added = muts[i].addedNodes;
         for (let j = 0; j < added.length; j++) {
-          const n = added[j];
-          if (!n || n.nodeType !== 1) continue;
-          if (n.matches && n.matches('[data-testid="model-selector-effort-header"]')) {
-            const m = n.closest('[role="menu"]');
-            if (m) enhanceEffortMenu(m);
-          } else if (n.querySelectorAll) {
-            const hs = n.querySelectorAll('[data-testid="model-selector-effort-header"]');
-            for (let k = 0; k < hs.length; k++) {
-              const m = hs[k].closest('[role="menu"]');
-              if (m) enhanceEffortMenu(m);
-            }
-          }
+          scanNode(added[j]);
         }
       }
     });
