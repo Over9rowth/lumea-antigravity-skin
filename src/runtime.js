@@ -93,6 +93,24 @@
   }
 
   function sweepOtherSkinResidue() {
+    for (const prefix of ['__yz_', '__lumina_', '__ag_']) {
+      try {
+        for (const k of Object.keys(window)) {
+          if (!k.startsWith(prefix)) continue;
+          const v = window[k];
+          if (!v) continue;
+          try {
+            if (typeof v === 'number') {
+              clearInterval(v);
+              clearTimeout(v);
+            } else if (typeof v.disconnect === 'function') {
+              v.disconnect();
+            }
+            window[k] = null;
+          } catch {}
+        }
+      } catch {}
+    }
     for (const id of [
       'ag-custom-fonts',
       'antigravity-user-custom-style',
@@ -107,7 +125,7 @@
       if (el) el.remove();
     }
     try {
-      const legacyNodes = document.querySelectorAll('[id^="yz-"]');
+      const legacyNodes = document.querySelectorAll('[id^="yz-"], [id^="lumina-"], [id^="ag-"]');
       for (let i = 0; i < legacyNodes.length; i++) legacyNodes[i].remove();
     } catch {}
     root.removeAttribute('data-yz-mode');
@@ -118,6 +136,8 @@
 
   if (!ENABLED) {
     clearRuntimeHooks();
+    window.__lm_keydown_fn = null;
+    window.__lm_settings_click_fn = null;
     for (const id of [
       'lm-theme-style',
       'lm-aurora-canvas',
@@ -418,6 +438,8 @@
     } catch {}
   }
 
+  let lastAppliedMode = '';
+  let lastAppliedFx = '';
   function applyVisualPrefs() {
     const mode = resolveEffectiveMode();
     const defaultFx = CFG.fx === false || FEATURES.fx === false ? 'off' : 'on';
@@ -450,8 +472,13 @@
       if (sizeSpan) sizeSpan.textContent = String(sizeNum);
     }
 
-    if (auroraController) auroraController.sync();
-    renderTokenDashboard();
+    const modeChanged = mode !== lastAppliedMode;
+    const fxChanged = fx !== lastAppliedFx;
+    lastAppliedMode = mode;
+    lastAppliedFx = fx;
+
+    if (auroraController && (modeChanged || fxChanged)) auroraController.sync();
+    if (modeChanged && !dashBudgetEditing) renderTokenDashboard();
   }
 
   if (document.body) {
@@ -523,7 +550,9 @@
       dock.remove();
       dock = null;
     }
+    let dirty = false;
     if (!dock) {
+      dirty = true;
       dock = document.createElement('div');
       dock.id = 'lm-control-dock';
 
@@ -566,9 +595,10 @@
       dock.appendChild(row2);
       host.insertBefore(dock, settingsBtn);
     } else if (dock.parentElement !== host) {
+      dirty = true;
       host.insertBefore(dock, settingsBtn);
     }
-    applyVisualPrefs();
+    if (dirty) applyVisualPrefs();
   }
 
   // --------------------------------------------------------------------------
@@ -578,6 +608,8 @@
     if (e.key === 'Escape') {
       const bd = document.getElementById('lm-token-dashboard-backdrop');
       if (bd && bd.getAttribute('data-open') === 'true') {
+        e.preventDefault();
+        e.stopPropagation();
         closeTokenDashboard();
         return;
       }
@@ -1704,7 +1736,7 @@
       const stats = typeof payload === 'string' ? JSON.parse(payload) : payload;
       if (!stats) return;
       window.__lm_token_stats = stats;
-      renderTokenDashboard();
+      if (!dashBudgetEditing) renderTokenDashboard();
     } catch {}
   };
 
@@ -1751,8 +1783,9 @@
   }
 
   const EXCLUDE_SELECTOR = [
-    'code', 'pre', 'kbd', 'samp', 'textarea', 'input', 'style', 'script', 'noscript',
+    'code', 'pre', 'kbd', 'samp', 'textarea', 'input', 'style', 'script', 'noscript', 'svg',
     '[contenteditable="true"]', '.ProseMirror', '.katex', '.prose', '.markdown',
+    '.monaco-editor', '.xterm', '[class*="file-title"]', '[class*="file-path"]', '[data-testid="file-path"]',
     '.select-text.text-base', '.select-text.whitespace-pre-wrap',
     '[data-testid="conversation-row-sidebar"] a[href^="/c/"]',
     '[data-testid="conversation-row-sidebar"] span.truncate',

@@ -322,13 +322,20 @@ async function cmdInstall() {
     copyDirRecursive(path.join(__dirname, 'src'), path.join(INSTALL_DIR, 'src'));
     fs.copyFileSync(path.join(__dirname, 'cli.mjs'), path.join(INSTALL_DIR, 'cli.mjs'));
     const dstCfg = path.join(INSTALL_DIR, 'config.json');
+    const srcCfgPath = path.join(__dirname, 'config.json');
     if (!fs.existsSync(dstCfg)) {
-      fs.copyFileSync(path.join(__dirname, 'config.json'), dstCfg);
+      fs.copyFileSync(srcCfgPath, dstCfg);
     } else {
       try {
+        const srcCfg = JSON.parse(fs.readFileSync(srcCfgPath, 'utf8'));
         const cfg = JSON.parse(fs.readFileSync(dstCfg, 'utf8'));
-        cfg.enabled = true;
-        fs.writeFileSync(dstCfg, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+        const merged = {
+          ...srcCfg,
+          ...cfg,
+          enabled: true,
+          features: { ...(srcCfg.features || {}), ...(cfg.features || {}) }
+        };
+        fs.writeFileSync(dstCfg, JSON.stringify(merged, null, 2) + '\n', 'utf8');
       } catch {}
     }
   }

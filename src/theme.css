@@ -343,9 +343,9 @@ html[data-lm-mode="dark"] #lm-aurora-canvas {
   opacity: 1;
 }
 
-body > :not(#lm-aurora-canvas):not(#lm-metrics-tooltip):not(#lm-token-dashboard-backdrop):not(#lm-heat-tip) {
+#root {
   position: relative;
-  z-index: 1;
+  z-index: 0;
 }
 
 button,
@@ -370,26 +370,34 @@ html[data-lm-mode="light"] .agy-inset-shell {
   --shell-canvas: transparent !important;
 }
 
-html[data-lm-mode="light"] .bg-sidebar,
+html[data-lm-mode="light"] .bg-sidebar:not(.surface-opaque),
 html[data-lm-mode="light"] aside {
   background-color: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
-.bg-sidebar,
+.bg-sidebar:not(.surface-opaque),
 aside {
   background-color: var(--lm-sidebar) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
-.bg-background,
-[data-main-content-body] {
+html[data-lm-mode] .surface-opaque,
+html[data-lm-mode] .surface-opaque.bg-sidebar {
+  background-color: var(--lm-card-solid) !important;
+  color: var(--lm-fg) !important;
+  border-color: var(--lm-border-strong) !important;
+  box-shadow: var(--lm-shadow-composer) !important;
+}
+
+html[data-lm-mode="dark"] .agy-shell:not([data-has-browser-hole="true"]),
+html[data-lm-mode="dark"] .agy-shell.bg-background:not([data-has-browser-hole="true"]) {
   background-color: var(--lm-sheet-bg) !important;
   color: var(--lm-fg) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-main-content-body]:not([data-has-browser-hole="true"]),
+[data-side-panel-body]:not([data-has-browser-hole="true"]) {
+  background-color: var(--lm-sheet-bg) !important;
+  color: var(--lm-fg) !important;
 }
 
 [data-main-content-body] {
@@ -433,12 +441,10 @@ aside {
   background-color: var(--lm-border) !important;
 }
 
-.bg-sidebar a,
-.bg-sidebar button,
-aside a,
-aside button {
-  color: var(--lm-fg) !important;
-  border-color: var(--lm-border) !important;
+.bg-sidebar :is(a, button):not(#lm-control-dock *):not(.surface-opaque *):not(:disabled):not([aria-disabled="true"]),
+aside :is(a, button):not(#lm-control-dock *):not(:disabled):not([aria-disabled="true"]) {
+  color: var(--lm-fg);
+  border-color: var(--lm-border);
 }
 
 [data-testid="conversation-row-sidebar"]:not([data-selected="true"]) span.truncate {
@@ -474,16 +480,16 @@ aside button {
 /* ----------------------------------------------------------------------------
  * 4. 正文排版、代码块与 KaTeX 公式保护
  * ---------------------------------------------------------------------------- */
-.select-text:not(.katex):not(.katex *),
-.prose:not(.katex):not(.katex *),
-.markdown:not(.katex):not(.katex *),
-article:not(.katex):not(.katex *) {
+.select-text:not(.katex):not(.katex *):not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
+.prose:not(.katex):not(.katex *):not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
+.markdown:not(.katex):not(.katex *):not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
+article:not(.katex):not(.katex *):not(.codicon):not(.google-symbols):not(.material-symbols-outlined) {
   font-family: var(--lm-read-font) !important;
   letter-spacing: 0.008em;
   color: var(--lm-fg);
 }
 
-.select-text :is(p, li, blockquote, h1, h2, h3, h4, h5, h6, strong, em, span, div):not(.katex):not(.katex *):not(code):not(pre):not(kbd):not(samp):not(.font-mono) {
+.select-text :is(p, li, blockquote, h1, h2, h3, h4, h5, h6, strong, em):not(.katex):not(.katex *):not(code):not(pre):not(kbd):not(samp):not(.font-mono):not(.codicon):not(.google-symbols):not(.material-symbols-outlined) {
   font-family: var(--lm-read-font) !important;
   letter-spacing: 0.008em;
 }
@@ -522,15 +528,15 @@ article:not(.katex):not(.katex *) {
   background: var(--lm-rail);
 }
 
-code,
-pre,
+code:not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
+pre:not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
 kbd,
 samp,
-.font-mono,
+.font-mono:not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
 [class*="language-"],
 .monaco-editor,
 .xterm,
-pre *,
+pre *:not(.codicon):not(.google-symbols):not(.material-symbols-outlined),
 [class*="group/file-title"],
 [class*="group/file-title"] *,
 [class*="file-title"],
@@ -569,9 +575,9 @@ pre *,
   color: var(--lm-link) !important;
 }
 
-.select-text code:not(pre > code),
-.prose code:not(pre > code),
-.markdown code:not(pre > code) {
+.select-text code:not(pre code),
+.prose code:not(pre code),
+.markdown code:not(pre code) {
   background-color: var(--lm-code-pill-bg) !important;
   color: var(--lm-code-fg) !important;
   border: 1px solid var(--lm-code-pill-border) !important;
@@ -658,12 +664,13 @@ html[data-lm-fx="off"] .surface-composer.bg-card-border:focus-within {
   box-shadow: inset 0 1px 0 var(--lm-specular) !important;
 }
 
-div[contenteditable="true"],
-textarea,
-div[contenteditable="true"] :is(p, span, div),
+#antigravity\.agentSidePanelInputBox div[contenteditable="true"],
+[id="antigravity.agentSidePanelInputBox"] div[contenteditable="true"],
 [data-composer],
 .ProseMirror,
-.ProseMirror :is(p, span) {
+.ProseMirror p,
+#antigravity\.agentSidePanelInputBox textarea,
+[id="antigravity.agentSidePanelInputBox"] textarea {
   font-family: var(--lm-font-sans) !important;
   font-size: 15px !important;
   line-height: 1.65 !important;
@@ -712,13 +719,21 @@ button[data-testid="send-button"],
  * 6. 菜单、设置弹窗与侧栏极简中控坞 (#lm-control-dock)
  * ---------------------------------------------------------------------------- */
 [role="menu"],
-[role="dialog"],
 [data-radix-menu-content],
-.agy-overlay {
+.agy-overlay,
+.agy-dialog {
   background-color: var(--lm-card-solid) !important;
   color: var(--lm-fg) !important;
   border-color: var(--lm-border-strong) !important;
   font-family: var(--lm-font-sans) !important;
+}
+
+[role="menuitem"]:hover,
+[role="menuitem"][data-highlighted],
+.agy-overlay-item:hover,
+.agy-overlay-item[data-highlighted] {
+  background-color: var(--lm-accent-soft) !important;
+  color: var(--lm-fg-strong) !important;
 }
 
 #lm-control-dock {
@@ -829,7 +844,7 @@ button[data-testid="send-button"],
   color: var(--lm-muted);
   white-space: nowrap;
   user-select: none;
-  cursor: default;
+  cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
@@ -1053,6 +1068,11 @@ pre[class*="language-"] code,
 code[class*="language-"] {
   background: transparent !important;
   text-shadow: none !important;
+}
+
+html[data-lm-mode="dark"] pre[class*="language-"] code,
+html[data-lm-mode="dark"] code[class*="language-"] {
+  color: var(--syntax-default-fg);
 }
 
 ::-webkit-scrollbar {

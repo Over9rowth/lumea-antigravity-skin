@@ -496,9 +496,10 @@ function fetchJson(url) {
   });
 }
 
-let cachedSig = '';
+let cachedCodeSig = '';
 let cachedScript = '';
 let cachedVersion = '';
+let cachedTokenSigPushed = '';
 
 function buildInjectBundle(forceRebuild = false) {
   const files = [
@@ -508,9 +509,17 @@ function buildInjectBundle(forceRebuild = false) {
     path.join(SRC_DIR, 'i18n.json')
   ];
   const tokenRes = queryDailyTokenStats(forceRebuild);
-  const sig = files.map(getFileSig).join('|') + '|' + tokenRes.sig;
-  if (!forceRebuild && sig === cachedSig && cachedScript) {
-    return { changed: false, script: cachedScript, version: cachedVersion };
+  const codeSig = files.map(getFileSig).join('|');
+  const tokenChanged = tokenRes.sig !== cachedTokenSigPushed;
+  if (!forceRebuild && codeSig === cachedCodeSig && cachedScript) {
+    return {
+      changed: false,
+      tokenChanged,
+      tokenSig: tokenRes.sig,
+      tokenStats: tokenRes.stats,
+      script: cachedScript,
+      version: cachedVersion
+    };
   }
 
   const config = readJsonSafe(CONFIG_PATH, { enabled: true });
@@ -521,10 +530,10 @@ function buildInjectBundle(forceRebuild = false) {
 
   const digest = crypto
     .createHash('sha256')
-    .update(cssText + runtimeTpl + JSON.stringify(config) + JSON.stringify(dict) + tokenRes.sig)
+    .update(cssText + runtimeTpl + JSON.stringify(config) + JSON.stringify(dict))
     .digest('hex')
     .slice(0, 8);
-  const version = `lumea-1.1.0-${digest}`;
+  const version = `lumea-1.1.1-${digest}`;
   const payload = {
     version,
     enabled: config.enabled !== false,
@@ -534,10 +543,18 @@ function buildInjectBundle(forceRebuild = false) {
     tokenStats
   };
 
-  cachedSig = sig;
+  cachedCodeSig = codeSig;
+  cachedTokenSigPushed = tokenRes.sig;
   cachedVersion = version;
   cachedScript = runtimeTpl.replace('__LM_BOOT__', () => JSON.stringify(payload));
-  return { changed: true, script: cachedScript, version };
+  return {
+    changed: true,
+    tokenChanged: false,
+    tokenSig: tokenRes.sig,
+    tokenStats,
+    script: cachedScript,
+    version
+  };
 }
 
 // ----------------------------------------------------------------------------
@@ -554,7 +571,7 @@ function sendCdp(ws, id, method, params = {}) {
 function attachTarget(target, script, version) {
   if (clients.has(target.id)) return;
   const ws = new WebSocket(target.webSocketDebuggerUrl);
-  const state = { id: target.id, ws, msgSeq: 1, injectedVersion: '' };
+  const state = { id: target.id, ws, msgSeq: 1, injectedVersion: '', lastInjectAt: 0 };
   clients.set(target.id, state);
 
   ws.addEventListener('open', () => {
@@ -562,16 +579,31 @@ function attachTarget(target, script, version) {
     sendCdp(ws, state.msgSeq++, 'Runtime.addBinding', { name: '__lmMetricsQuery' });
     sendCdp(ws, state.msgSeq++, 'Runtime.evaluate', { expression: script, silent: true });
     state.injectedVersion = version;
+    state.lastInjectAt = Date.now();
   });
 
   ws.addEventListener('message', (ev) => {
     try {
       const msg = JSON.parse(String(ev.data));
+      if (msg.method === 'Runtime.executionContextCreated') {
+        const ctx = msg.params?.context;
+        if (ctx?.auxData?.isDefault === true && !ctx?.auxData?.type && cachedScript) {
+          const now = Date.now();
+          if (now - state.lastInjectAt > 250) {
+            state.lastInjectAt = now;
+            sendCdp(ws, state.msgSeq++, 'Runtime.addBinding', { name: '__lmMetricsQuery' });
+            sendCdp(ws, state.msgSeq++, 'Runtime.evaluate', { expression: cachedScript, silent: true });
+            state.injectedVersion = cachedVersion;
+          }
+        }
+        return;
+      }
       if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === '__lmMetricsQuery') {
         const req = JSON.parse(msg.params.payload || '{}');
         if (req.wantDaily) {
           const fresh = queryDailyTokenStats(true);
           if (fresh.stats) {
+            cachedTokenSigPushed = fresh.sig;
             sendCdp(ws, state.msgSeq++, 'Runtime.evaluate', {
               expression: `window.__lmOnDailyTokensResult && window.__lmOnDailyTokensResult(${JSON.stringify(fresh.stats)})`,
               silent: true
@@ -598,7 +630,7 @@ function attachTarget(target, script, version) {
 
 async function syncOnce(forceInject = false) {
   const port = resolveCdpPort();
-  const { changed, script, version } = buildInjectBundle(forceInject);
+  const { changed, tokenChanged, tokenSig, tokenStats, script, version } = buildInjectBundle(forceInject);
   let targets = [];
   try {
     targets = await fetchJson(`http://127.0.0.1:${port}/json/list`);
@@ -622,8 +654,15 @@ async function syncOnce(forceInject = false) {
     } else if (changed || forceInject || existing.injectedVersion !== version) {
       sendCdp(existing.ws, existing.msgSeq++, 'Runtime.evaluate', { expression: script, silent: true });
       existing.injectedVersion = version;
+      existing.lastInjectAt = Date.now();
+    } else if (tokenChanged && tokenStats) {
+      sendCdp(existing.ws, existing.msgSeq++, 'Runtime.evaluate', {
+        expression: `window.__lmOnDailyTokensResult && window.__lmOnDailyTokensResult(${JSON.stringify(tokenStats)})`,
+        silent: true
+      });
     }
   }
+  if (tokenChanged && tokenSig) cachedTokenSigPushed = tokenSig;
   return { reachable: true, port, pages: pages.length, version };
 }
 
