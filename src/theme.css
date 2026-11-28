@@ -15,6 +15,12 @@
   }
 }
 
+@keyframes lm-ribbon-flow {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 0% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
 :root {
   --lm-font-sans: 'Anthropic Sans', 'Noto Sans SC', 'MiSans', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --lm-font-serif: 'Anthropic Serif', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
@@ -119,6 +125,16 @@ html[data-lm-mode="light"] {
   --lm-bar: linear-gradient(90deg, #4B83E3 0%, #8E74E6 60%, #D49A60 100%);
   --lm-ridge: linear-gradient(90deg, transparent 0%, rgba(75, 131, 227, 0.52) 28%, rgba(142, 116, 230, 0.46) 50%, rgba(212, 154, 96, 0.52) 72%, transparent 100%);
   --lm-ridge-glow: 0 1px 5px rgba(104, 128, 224, 0.14);
+  --lm-sash-ribbon: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(75, 131, 227, 0.50) 16%,
+    rgba(128, 132, 232, 0.48) 44%,
+    rgba(196, 152, 168, 0.44) 68%,
+    rgba(218, 168, 118, 0.46) 86%,
+    transparent 100%
+  );
+  --lm-sash-ribbon-glow: 0 0 6px rgba(104, 128, 224, 0.16), 0 0 12px rgba(142, 116, 230, 0.10);
   --lm-edge-ring: conic-gradient(
     from var(--lm-edge-angle),
     rgba(34, 52, 92, 0.10) 0deg,
@@ -260,6 +276,16 @@ html:not([data-lm-mode="light"]):has(body.theme-dark) {
   --lm-bar: linear-gradient(90deg, rgba(124, 232, 213, 0.78) 0%, rgba(126, 178, 250, 0.88) 100%);
   --lm-ridge: linear-gradient(90deg, transparent 0%, rgba(110, 224, 200, 0.56) 28%, rgba(235, 244, 255, 0.72) 50%, rgba(124, 178, 248, 0.56) 72%, transparent 100%);
   --lm-ridge-glow: 0 1px 6px rgba(110, 224, 200, 0.22);
+  --lm-sash-ribbon: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(104, 230, 210, 0.62) 16%,
+    rgba(124, 186, 252, 0.68) 46%,
+    rgba(166, 150, 246, 0.56) 74%,
+    rgba(110, 224, 206, 0.48) 88%,
+    transparent 100%
+  );
+  --lm-sash-ribbon-glow: 0 0 7px rgba(110, 231, 212, 0.24), 0 0 14px rgba(124, 184, 255, 0.14);
   --lm-edge-ring: conic-gradient(
     from var(--lm-edge-angle),
     rgba(255, 255, 255, 0.08) 0deg,
@@ -429,6 +455,33 @@ html[data-lm-mode="dark"] .agy-shell.bg-background:not([data-has-browser-hole="t
 .agy-inset-shell {
   --card-edge: var(--lm-border) !important;
   --sash-line: var(--lm-border) !important;
+}
+
+.agy-inset-shell > [data-split-root] > [data-split-sash]:not(.w-0)::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: calc(var(--sash-line-top, 40px) + 14px) !important;
+  bottom: 22px !important;
+  width: 1.5px !important;
+  border-radius: 999px !important;
+  background: var(--lm-sash-ribbon) !important;
+  background-size: 100% 180% !important;
+  box-shadow: var(--lm-sash-ribbon-glow) !important;
+  opacity: 0.9 !important;
+  pointer-events: none !important;
+  z-index: 50 !important;
+  transition: opacity 180ms ease, width 180ms ease, filter 180ms ease !important;
+}
+
+html:not([data-lm-fx="off"]) .agy-inset-shell > [data-split-root] > [data-split-sash]:not(.w-0)::after {
+  animation: lm-ribbon-flow 12s ease-in-out infinite !important;
+}
+
+.agy-inset-shell > [data-split-root] > [data-split-sash]:not(.w-0):hover::after {
+  width: 2px !important;
+  opacity: 1 !important;
+  filter: brightness(1.15) !important;
 }
 
 .agy-sheet[data-sheet-inset] [data-main-content-body]::after,
