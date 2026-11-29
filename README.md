@@ -6,6 +6,19 @@
 
 ---
 
+## 📸 效果预览
+
+### ☀️ 浮光晨露（浅色主题）
+![Lumea 浮光晨露浅色主题](docs/screenshots/lumea-light.png)
+
+### 🌙 深渊极光丝（深色主题）
+![Lumea 深渊极光丝深色主题](docs/screenshots/lumea-dark.png)
+
+### 🌌 内嵌星云推理强度滑块 & 档位同步配色
+![Lumea 内嵌星云推理强度滑块](docs/screenshots/lumea-effort-slider.png)
+
+---
+
 ## ✨ 核心特性
 
 ### 1. 深浅双境美学（克制而惊艳）
