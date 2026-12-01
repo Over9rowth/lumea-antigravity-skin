@@ -1,6 +1,8 @@
 daemon.pid
 LumeaDaemon.vbs
 daily_tokens_cache.json
+update_state.json
+.update-tmp-*
 *.csv
 .DS_Store
 Thumbs.db

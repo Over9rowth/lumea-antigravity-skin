@@ -71,11 +71,14 @@ node cli.mjs verify
 | 命令 | 说明 |
 | :--- | :--- |
 | `node cli.mjs install` | 安装至 `~/.gemini/lumea-skin`，配置调试端口、开机自启与 `SessionStart` 钩子，并和平停用冲突皮肤守护 |
+| `node cli.mjs update` | 立即从 GitHub 拉取 `manifest.json` 校验 SHA-256 并热更新（支持 `--check` 仅检查、`--force` 强制同步） |
+| `node cli.mjs autoupdate on\|off` | 开启或关闭后台自动静默热更新（默认每 6 小时检查一次，零 GitHub API 限流，自动保留本地偏好） |
 | `node cli.mjs verify` | 立即向已打开的 Antigravity 窗口注入并输出实时验收状态 |
 | `node cli.mjs mode dark\|light\|auto` | 命令行切换极夜 / 晨露 / 跟随系统模式 |
 | `node cli.mjs font sans\|serif` | 命令行切换黑体 / 宋体阅读排版 |
 | `node cli.mjs fx on\|off` | 命令行开关极光流丝动效 |
-| `node cli.mjs doctor` | 检查 Node 版本、`node:sqlite`、守护进程状态与 CDP 端口连通性 |
+| `node cli.mjs doctor` | 检查版本号、更新状态、Node 版本、`node:sqlite`、守护进程与 CDP 端口连通性 |
+| `node cli.mjs release [patch\|minor\|major]` | 维护者发版辅助：递增版本号并重新计算全部核心文件的 SHA-256 写入 `manifest.json` |
 | `node cli.mjs uninstall` | 停用注入并无损还原窗口原貌，同时清理开机自启与钩子 |
 
 ---
@@ -84,10 +87,12 @@ node cli.mjs verify
 
 ```text
 lumea-antigravity-skin/
-├── cli.mjs          # 一键安装、验证、快捷配置、自检与无损卸载 CLI
-├── config.json      # 全局默认配置与功能模块开关
+├── cli.mjs          # 一键安装、热更新、验证、快捷配置、自检、发版与无损卸载 CLI
+├── config.json      # 全局默认配置、自动更新策略与功能模块开关
+├── manifest.json    # 发布版本号与全部核心文件 SHA-256 校验清单
 ├── src/
-│   ├── daemon.mjs   # 零依赖 CDP 守护进程、node:sqlite 遥测与每日 Token 增量聚合
+│   ├── daemon.mjs   # 零依赖 CDP 守护进程、后台定时静默热更新、node:sqlite 遥测与每日 Token 增量聚合
+│   ├── updater.mjs  # 零依赖 manifest 拉取、双源回退与 SHA-256 完整性校验引擎
 │   ├── runtime.js   # 渲染引擎（极光丝、中控坞、遥测胶囊、热力图看板、快捷键、WeakMap 汉化）
 │   ├── theme.css    # 深渊极光丝（Dark）& 浮光晨露（Light）双境样式、深色语法高亮与看板样式
 │   └── i18n.json    # 纯净通用中文界面与常见 Skill 词典

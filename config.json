@@ -6,6 +6,8 @@
   "fontSize": "15.5px",
   "contextWarnTokens": 220000,
   "dailyTokenBudget": 0,
+  "autoUpdate": true,
+  "autoUpdateIntervalHours": 6,
   "features": {
     "theme": true,
     "fx": true,
