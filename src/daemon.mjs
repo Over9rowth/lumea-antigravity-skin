@@ -504,8 +504,10 @@ let cachedVersion = '';
 let cachedTokenSigPushed = '';
 
 function buildInjectBundle(forceRebuild = false) {
+  const manifestPath = path.join(ROOT_DIR, 'manifest.json');
   const files = [
     CONFIG_PATH,
+    manifestPath,
     path.join(SRC_DIR, 'theme.css'),
     path.join(SRC_DIR, 'runtime.js'),
     path.join(SRC_DIR, 'i18n.json')
@@ -525,6 +527,7 @@ function buildInjectBundle(forceRebuild = false) {
   }
 
   const config = readJsonSafe(CONFIG_PATH, { enabled: true });
+  const manifestVer = readJsonSafe(manifestPath, null)?.version || '1.2.1';
   const cssText = readTextSafe(path.join(SRC_DIR, 'theme.css'), '');
   const runtimeTpl = readTextSafe(path.join(SRC_DIR, 'runtime.js'), '');
   const dict = readJsonSafe(path.join(SRC_DIR, 'i18n.json'), {});
@@ -535,7 +538,7 @@ function buildInjectBundle(forceRebuild = false) {
     .update(cssText + runtimeTpl + JSON.stringify(config) + JSON.stringify(dict))
     .digest('hex')
     .slice(0, 8);
-  const version = `lumea-1.1.1-${digest}`;
+  const version = `lumea-${manifestVer}-${digest}`;
   const payload = {
     version,
     enabled: config.enabled !== false,

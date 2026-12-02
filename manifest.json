@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.0",
-  "releasedAt": "2026-12-01T09:14:28.156Z",
+  "version": "1.2.1",
+  "releasedAt": "2026-12-02T10:00:29.697Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "XHigh 极光慢速变色与星尘同频向右涌动 + manifest SHA-256 静默自动热更新",
+  "notes": "修复更新后皮肤消失：守护进程重启增加存活校验与直启回退、跨皮肤卸载保留 9222 快捷方式参数、update 自动恢复启用状态与钩子、同步动态版本号",
   "files": {
     "cli.mjs": {
-      "sha256": "ec0b4cbda71f846f66c8c18ebcf2b396f5f6f5734eaddb5d05c6c2851791f396",
-      "bytes": 21143
+      "sha256": "6b0541a3b876609025044d5b39e4e0ef36d09cf0b405c07cf5b47837413fdfc4",
+      "bytes": 24651
     },
     "config.json": {
       "sha256": "7ebf3fbeb895fef4747522cec8afa66c5ddb758a7d286b55c6094db7582200d2",
       "bytes": 364
     },
     "src/daemon.mjs": {
-      "sha256": "078501c43a02b895e5d67ffd0e6963140d43dd770f90cfd28eb23f1cd6bbaccc",
-      "bytes": 24317
+      "sha256": "313452eb34be9ce65f3949b753e2415d8c31af804936a9b6007f0ad8a298dc07",
+      "bytes": 24481
     },
     "src/updater.mjs": {
-      "sha256": "a147341b9d3fd30b483ac2fb02e7d836f0f3048f80e0f23385a639d81d997d4b",
-      "bytes": 12046
+      "sha256": "125d4d696d3a622db22d2863190040e9cf32ed3327b95ddfc74aa55f64e663ee",
+      "bytes": 12049
     },
     "src/runtime.js": {
       "sha256": "5864cee4ae3ce9b2f5c03f3b2552b0b40af03711f30096da411c604ae957464f",

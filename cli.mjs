@@ -158,11 +158,11 @@ function stopPidFile(pidFile) {
 }
 
 function pauseCompetingSkins() {
-  // 安全停用可能运行中的其他 Antigravity 皮肤守护，避免多守护进程同时争夺 DOM（不删除原仓库）
+  // 安全停用可能运行中的其他 Antigravity 皮肤守护，避免多守护进程同时争夺 DOM（不删除原仓库，保留 9222 快捷方式参数）
   for (const dirName of ['yanzhi-skin', 'lumina-skin']) {
     const otherCli = path.join(HOME, '.gemini', dirName, 'cli.mjs');
     if (fs.existsSync(otherCli)) {
-      spawnSync(process.execPath, [otherCli, 'uninstall'], { stdio: 'ignore', timeout: 8000 });
+      spawnSync(process.execPath, [otherCli, 'uninstall', '--keep-shortcuts'], { stdio: 'ignore', timeout: 10000 });
     }
   }
   const legacyDir = path.join(HOME, '.gemini', 'antigravity', 'theme-patch');
@@ -214,16 +214,86 @@ $res -join '|'
     const encoded = Buffer.from(psScript, 'utf16le').toString('base64');
     const out = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
       encoding: 'utf8',
-      timeout: 5000,
+      timeout: 15000,
       windowsHide: true
     });
-    return (out.stdout || '').trim().split('|').filter(Boolean);
+    const results = (out.stdout || '').trim().split('|').filter(Boolean);
+
+    // 同步维护桌面 .bat/.cmd 启动器中的调试端口参数，防止跨皮肤切换后丢失 9222
+    const scriptRoots = [
+      path.join(HOME, 'Desktop'),
+      path.join(HOME, 'OneDrive', 'Desktop')
+    ];
+    for (const dir of scriptRoots) {
+      if (!fs.existsSync(dir)) continue;
+      for (const name of fs.readdirSync(dir)) {
+        if (!/\.(bat|cmd)$/i.test(name)) continue;
+        const fp = path.join(dir, name);
+        try {
+          const raw = fs.readFileSync(fp, 'utf8');
+          if (!/Antigravity\.exe/i.test(raw)) continue;
+          let updated = raw;
+          let changed = false;
+          if (enable) {
+            updated = updated.replace(/^([^\r\n]*Antigravity\.exe[^\r\n]*)$/gim, (line) => {
+              if (/--remote-debugging-port/i.test(line)) return line;
+              changed = true;
+              return line.replace(/\s+$/, '') + ' --remote-debugging-port=9222';
+            });
+            results.push(fp + (changed ? ':patched' : ':already-set'));
+          } else {
+            updated = updated.replace(/\s*--remote-debugging-port(=\d+)?/gi, () => {
+              changed = true;
+              return '';
+            });
+            if (changed) results.push(fp + ':removed');
+          }
+          if (changed && updated !== raw) {
+            fs.writeFileSync(fp, updated, 'utf8');
+          }
+        } catch {}
+      }
+    }
+    return results;
   } catch {
     return [];
   }
 }
 
-function writeAutostartAndLaunch(daemonPath) {
+function getDaemonPid() {
+  const pidFile = path.join(INSTALL_DIR, 'daemon.pid');
+  if (!fs.existsSync(pidFile)) return null;
+  try {
+    const pid = parseInt(fs.readFileSync(pidFile, 'utf8').trim(), 10);
+    if (pid > 0) {
+      process.kill(pid, 0);
+      return pid;
+    }
+  } catch {}
+  return null;
+}
+
+async function waitForDaemonAlive(timeoutMs = 1800) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const pid = getDaemonPid();
+    if (pid) return pid;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return getDaemonPid();
+}
+
+function spawnDaemonDirect(nodeExe, daemonPath) {
+  const child = spawn(nodeExe, ['--no-warnings', daemonPath], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true
+  });
+  child.unref();
+  return child.pid;
+}
+
+async function writeAutostartAndLaunch(daemonPath) {
   const nodeExe = process.execPath;
   if (process.platform === 'win32') {
     const vbsPath = path.join(INSTALL_DIR, 'LumeaDaemon.vbs');
@@ -244,7 +314,22 @@ function writeAutostartAndLaunch(daemonPath) {
       '/v', 'LumeaAntigravitySkin', '/t', 'REG_SZ',
       '/d', `wscript.exe "${vbsPath}"`, '/f'
     ], { stdio: 'ignore' });
-  } else if (process.platform === 'darwin') {
+
+    stopPidFile(path.join(INSTALL_DIR, 'daemon.pid'));
+    if (fs.existsSync(vbsPath)) {
+      try {
+        const w = spawn('wscript.exe', [vbsPath], { detached: true, stdio: 'ignore', windowsHide: true });
+        w.unref();
+        const verifiedPid = await waitForDaemonAlive(1800);
+        if (verifiedPid) return verifiedPid;
+      } catch {}
+    }
+    // wscript.exe 被系统禁用或杀软拦截时，自动回退直接启动 Node 守护进程
+    const fallbackPid = spawnDaemonDirect(nodeExe, daemonPath);
+    return (await waitForDaemonAlive(1800)) || fallbackPid;
+  }
+
+  if (process.platform === 'darwin') {
     const plistDir = path.join(HOME, 'Library', 'LaunchAgents');
     fs.mkdirSync(plistDir, { recursive: true });
     const plistPath = path.join(plistDir, 'io.over9rowth.lumea-antigravity-skin.plist');
@@ -257,26 +342,18 @@ function writeAutostartAndLaunch(daemonPath) {
   <key>KeepAlive</key><true/>
 </dict></plist>`;
     fs.writeFileSync(plistPath, plist, 'utf8');
+    stopPidFile(path.join(INSTALL_DIR, 'daemon.pid'));
     spawnSync('launchctl', ['unload', plistPath], { stdio: 'ignore' });
     spawnSync('launchctl', ['load', plistPath], { stdio: 'ignore' });
+    const launchdPid = await waitForDaemonAlive(1800);
+    if (launchdPid) return launchdPid;
+    const fallbackPid = spawnDaemonDirect(nodeExe, daemonPath);
+    return (await waitForDaemonAlive(1800)) || fallbackPid;
   }
 
   stopPidFile(path.join(INSTALL_DIR, 'daemon.pid'));
-  if (process.platform === 'win32') {
-    const vbsPath = path.join(INSTALL_DIR, 'LumeaDaemon.vbs');
-    if (fs.existsSync(vbsPath)) {
-      const w = spawn('wscript.exe', [vbsPath], { detached: true, stdio: 'ignore', windowsHide: true });
-      w.unref();
-      return w.pid;
-    }
-  }
-  const child = spawn(nodeExe, ['--no-warnings', daemonPath], {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true
-  });
-  child.unref();
-  return child.pid;
+  const directPid = spawnDaemonDirect(nodeExe, daemonPath);
+  return (await waitForDaemonAlive(1800)) || directPid;
 }
 
 function installSessionHook() {
@@ -297,7 +374,7 @@ function installSessionHook() {
           {
             type: 'command',
             command: `node "${cliTarget}" ensure`,
-            timeout: 8
+            timeout: 12
           }
         ]
       }
@@ -313,20 +390,23 @@ function removeSessionHook() {
 }
 
 function isDaemonAlive() {
-  const pidFile = path.join(INSTALL_DIR, 'daemon.pid');
-  if (!fs.existsSync(pidFile)) return false;
+  return getDaemonPid() !== null;
+}
+
+function ensureConfigEnabled(cfgPath) {
   try {
-    const pid = parseInt(fs.readFileSync(pidFile, 'utf8').trim(), 10);
-    if (pid > 0) {
-      process.kill(pid, 0);
-      return true;
+    if (!fs.existsSync(cfgPath)) return;
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    if (cfg.enabled === false) {
+      cfg.enabled = true;
+      fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
     }
   } catch {}
-  return false;
 }
 
 async function cmdInstall() {
   const nodeInfo = checkNodeVersion();
+  const dstCfg = path.join(INSTALL_DIR, 'config.json');
   if (path.resolve(__dirname) !== path.resolve(INSTALL_DIR)) {
     fs.mkdirSync(INSTALL_DIR, { recursive: true });
     copyDirRecursive(path.join(__dirname, 'src'), path.join(INSTALL_DIR, 'src'));
@@ -335,7 +415,6 @@ async function cmdInstall() {
     if (fs.existsSync(srcManifest)) {
       fs.copyFileSync(srcManifest, path.join(INSTALL_DIR, 'manifest.json'));
     }
-    const dstCfg = path.join(INSTALL_DIR, 'config.json');
     const srcCfgPath = path.join(__dirname, 'config.json');
     if (!fs.existsSync(dstCfg)) {
       fs.copyFileSync(srcCfgPath, dstCfg);
@@ -352,16 +431,18 @@ async function cmdInstall() {
         fs.writeFileSync(dstCfg, JSON.stringify(merged, null, 2) + '\n', 'utf8');
       } catch {}
     }
+  } else {
+    ensureConfigEnabled(dstCfg);
   }
 
   pauseCompetingSkins();
   const argvStatus = patchArgvJson();
   const shortcutStatus = patchWindowsShortcuts(true);
   const daemonPath = path.join(INSTALL_DIR, 'src', 'daemon.mjs');
-  const pid = writeAutostartAndLaunch(daemonPath);
+  const pid = await writeAutostartAndLaunch(daemonPath);
   installSessionHook();
 
-  await new Promise((r) => setTimeout(r, 1200));
+  await new Promise((r) => setTimeout(r, 800));
   const check = await evalOnPage('typeof window.__lm_state === "function" ? window.__lm_state() : null');
   console.log(JSON.stringify({
     ok: true,
@@ -369,6 +450,7 @@ async function cmdInstall() {
     node: nodeInfo,
     argvStatus,
     shortcutStatus,
+    daemonAlive: isDaemonAlive(),
     daemonPid: pid,
     live: check
   }, null, 2));
@@ -378,8 +460,7 @@ async function cmdEnsure() {
   patchWindowsShortcuts(true);
   const daemonPath = path.join(INSTALL_DIR, 'src', 'daemon.mjs');
   if (!isDaemonAlive() && fs.existsSync(daemonPath)) {
-    spawnSync(process.execPath, ['--no-warnings', daemonPath, '--once'], { stdio: 'ignore', timeout: 4000 });
-    writeAutostartAndLaunch(daemonPath);
+    await writeAutostartAndLaunch(daemonPath);
   }
   process.stdout.write('{}');
 }
@@ -426,6 +507,7 @@ async function cmdDoctor() {
 }
 
 async function cmdUninstall() {
+  const keepShortcuts = process.argv.includes('--keep-shortcuts');
   const cfgPath = path.join(INSTALL_DIR, 'config.json');
   if (fs.existsSync(cfgPath)) {
     try {
@@ -436,11 +518,13 @@ async function cmdUninstall() {
   }
   const daemonPath = path.join(INSTALL_DIR, 'src', 'daemon.mjs');
   if (fs.existsSync(daemonPath)) {
-    spawnSync(process.execPath, ['--no-warnings', daemonPath, '--once'], { stdio: 'ignore' });
+    spawnSync(process.execPath, ['--no-warnings', daemonPath, '--once'], { stdio: 'ignore', timeout: 8000 });
   }
   stopPidFile(path.join(INSTALL_DIR, 'daemon.pid'));
   removeSessionHook();
-  patchWindowsShortcuts(false);
+  if (!keepShortcuts) {
+    patchWindowsShortcuts(false);
+  }
 
   if (process.platform === 'win32') {
     const startupVbs = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'LumeaAntigravitySkin.vbs');
@@ -453,7 +537,7 @@ async function cmdUninstall() {
     spawnSync('launchctl', ['unload', plistPath], { stdio: 'ignore' });
     if (fs.existsSync(plistPath)) fs.unlinkSync(plistPath);
   }
-  console.log(JSON.stringify({ ok: true, uninstalled: true }, null, 2));
+  console.log(JSON.stringify({ ok: true, uninstalled: true, keepShortcuts }, null, 2));
 }
 
 async function cmdUpdatePref(field, value, allowed) {
@@ -483,12 +567,24 @@ async function cmdUpdate() {
   const force = process.argv.includes('--force');
   const targetDir = fs.existsSync(path.join(INSTALL_DIR, 'src', 'daemon.mjs')) ? INSTALL_DIR : __dirname;
   const res = await checkAndApplyUpdate(targetDir, { checkOnly, force });
-  if (res.ok && res.updated) {
+  if (res.ok && !checkOnly && targetDir === INSTALL_DIR) {
+    ensureConfigEnabled(path.join(INSTALL_DIR, 'config.json'));
+    pauseCompetingSkins();
+    patchArgvJson();
+    patchWindowsShortcuts(true);
+    installSessionHook();
     const daemonPath = path.join(targetDir, 'src', 'daemon.mjs');
-    if (res.daemonRestartRequired && targetDir === INSTALL_DIR) {
-      writeAutostartAndLaunch(daemonPath);
-    } else if (fs.existsSync(daemonPath)) {
-      spawnSync(process.execPath, ['--no-warnings', daemonPath, '--once'], { stdio: 'ignore', timeout: 5000 });
+    if (res.daemonRestartRequired || !isDaemonAlive()) {
+      await writeAutostartAndLaunch(daemonPath);
+    } else if (res.updated && fs.existsSync(daemonPath)) {
+      spawnSync(process.execPath, ['--no-warnings', daemonPath, '--once'], { stdio: 'ignore', timeout: 12000 });
+    }
+    res.daemonAlive = isDaemonAlive();
+    res.daemonPid = getDaemonPid();
+  } else if (res.ok && res.updated) {
+    const daemonPath = path.join(targetDir, 'src', 'daemon.mjs');
+    if (fs.existsSync(daemonPath)) {
+      spawnSync(process.execPath, ['--no-warnings', daemonPath, '--once'], { stdio: 'ignore', timeout: 12000 });
     }
   }
   console.log(JSON.stringify(res, null, 2));
@@ -517,7 +613,7 @@ async function cmdRestartDaemon() {
   await new Promise((r) => setTimeout(r, 350));
   const daemonPath = path.join(INSTALL_DIR, 'src', 'daemon.mjs');
   if (fs.existsSync(daemonPath)) {
-    writeAutostartAndLaunch(daemonPath);
+    await writeAutostartAndLaunch(daemonPath);
   }
 }
 
