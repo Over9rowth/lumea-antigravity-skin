@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.1",
-  "releasedAt": "2026-12-02T10:00:29.697Z",
+  "version": "1.2.2",
+  "releasedAt": "2026-12-03T07:35:00.432Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "修复更新后皮肤消失：守护进程重启增加存活校验与直启回退、跨皮肤卸载保留 9222 快捷方式参数、update 自动恢复启用状态与钩子、同步动态版本号",
+  "notes": "适配 Antigravity 2.37 侧栏底栏横向容器结构（修复左下角中控坞与设置按钮并排挤压换行）、热更新重建中控坞防旧事件残留、修复深色代码块高亮被 body 行内变量覆盖",
   "files": {
     "cli.mjs": {
       "sha256": "6b0541a3b876609025044d5b39e4e0ef36d09cf0b405c07cf5b47837413fdfc4",
@@ -24,12 +24,12 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "5864cee4ae3ce9b2f5c03f3b2552b0b40af03711f30096da411c604ae957464f",
-      "bytes": 125660
+      "sha256": "582bb290756c856dc16fafcaf6cf0a3919ee255c23dfcb24b3e16346dcc4ade8",
+      "bytes": 126363
     },
     "src/theme.css": {
-      "sha256": "227c3e669e668c5e2c6d78dcc7fb67d4844b7392f70546ccabda2ae8a0f619fa",
-      "bytes": 65543
+      "sha256": "475dd48f01192d3f630098108540df289504d556a3af28426033f18e4cd42276",
+      "bytes": 65668
     },
     "src/i18n.json": {
       "sha256": "5a044007c6da3d3554dd8c0261732e44e94bd956ad3bc480c1cb3ce35facfa85",

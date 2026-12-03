@@ -252,6 +252,7 @@ html[data-lm-mode="light"] {
  *    极为深邃的纯黑底幕 + 流动极光丝线 + 极简黑白灰胶囊控件
  * ---------------------------------------------------------------------------- */
 html[data-lm-mode="dark"],
+html[data-lm-mode="dark"] body,
 html:not([data-lm-mode="light"]):has(body.theme-dark) {
   color-scheme: dark !important;
 
@@ -925,6 +926,8 @@ button[data-testid="send-button"],
 #lm-control-dock {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
   gap: 5px;
   padding: 7px 8px;
   margin: 4px 0 6px;
@@ -973,6 +976,8 @@ button[data-testid="send-button"],
   font-size: 11px !important;
   font-weight: 500 !important;
   line-height: 1.25 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
   color: var(--lm-muted) !important;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;

@@ -562,6 +562,23 @@
     return btn;
   }
 
+  function resolveToolbarHost(settingsBtn) {
+    let anchor = settingsBtn;
+    let host = settingsBtn && settingsBtn.parentElement;
+    for (let depth = 0; depth < 3 && host && host.parentElement; depth++) {
+      try {
+        const cs = getComputedStyle(host);
+        if ((cs.display === 'flex' || cs.display === 'inline-flex') && cs.flexDirection.startsWith('row')) {
+          anchor = host;
+          host = host.parentElement;
+          continue;
+        }
+      } catch {}
+      break;
+    }
+    return { host, anchor };
+  }
+
   function ensureToolbar() {
     if (FEATURES.toolbar === false) {
       const old = document.getElementById('lm-control-dock');
@@ -569,11 +586,15 @@
       return;
     }
     const settingsBtn = document.querySelector('[data-testid="settings-button"]');
-    const host = settingsBtn && settingsBtn.parentElement;
-    if (!host) return;
+    const { host, anchor } = resolveToolbarHost(settingsBtn);
+    if (!host || !anchor) return;
 
     let dock = document.getElementById('lm-control-dock');
-    if (dock && FEATURES.dashboard !== false && !dock.querySelector('[data-lm-action="dashboard"]')) {
+    if (
+      dock &&
+      (dock.getAttribute('data-lm-ver') !== VERSION ||
+        (FEATURES.dashboard !== false && !dock.querySelector('[data-lm-action="dashboard"]')))
+    ) {
       dock.remove();
       dock = null;
     }
@@ -582,6 +603,7 @@
       dirty = true;
       dock = document.createElement('div');
       dock.id = 'lm-control-dock';
+      dock.setAttribute('data-lm-ver', VERSION);
 
       const row1 = document.createElement('div');
       row1.className = 'lm-dock-row';
@@ -620,10 +642,10 @@
 
       dock.appendChild(row1);
       dock.appendChild(row2);
-      host.insertBefore(dock, settingsBtn);
-    } else if (dock.parentElement !== host) {
+      host.insertBefore(dock, anchor);
+    } else if (dock.parentElement !== host || dock.nextElementSibling !== anchor) {
       dirty = true;
-      host.insertBefore(dock, settingsBtn);
+      host.insertBefore(dock, anchor);
     }
     if (dirty) applyVisualPrefs();
   }
