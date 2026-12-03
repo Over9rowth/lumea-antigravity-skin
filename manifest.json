@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.2",
-  "releasedAt": "2026-12-03T07:35:00.432Z",
+  "version": "1.2.3",
+  "releasedAt": "2026-12-03T09:48:14.658Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "适配 Antigravity 2.37 侧栏底栏横向容器结构（修复左下角中控坞与设置按钮并排挤压换行）、热更新重建中控坞防旧事件残留、修复深色代码块高亮被 body 行内变量覆盖",
+  "notes": "自研汉化引擎全面升级：隔离 Antigravity 2.37 Markdown/用户消息/代码/公式/面包屑防误译（同时放行 Toast/NUX 通知）、新增 DOM 祖先去重 + queueMicrotask 零闪烁批处理 + WeakSet 缓存、大小写回退与 React 拆分文本规则 + 55 条 v2.37 新词、原生汉化补丁自动退让共存、修复 body 主题类守护观察器启动顺序并补齐零依赖回归测试",
   "files": {
     "cli.mjs": {
       "sha256": "6b0541a3b876609025044d5b39e4e0ef36d09cf0b405c07cf5b47837413fdfc4",
@@ -24,16 +24,16 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "582bb290756c856dc16fafcaf6cf0a3919ee255c23dfcb24b3e16346dcc4ade8",
-      "bytes": 126363
+      "sha256": "92cb760875899cee2ae156b6a124d730a94e8fb7a4a4fb6c98d9bf084ab8d5b4",
+      "bytes": 133479
     },
     "src/theme.css": {
       "sha256": "475dd48f01192d3f630098108540df289504d556a3af28426033f18e4cd42276",
       "bytes": 65668
     },
     "src/i18n.json": {
-      "sha256": "5a044007c6da3d3554dd8c0261732e44e94bd956ad3bc480c1cb3ce35facfa85",
-      "bytes": 83489
+      "sha256": "ac617a01b2ad42aa14e26711f7d49cf1d62554e63a1c48b340c0f4b9fe9fc834",
+      "bytes": 85470
     }
   }
 }
