@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.6",
-  "releasedAt": "2026-12-15T12:11:39.244Z",
+  "version": "1.2.7",
+  "releasedAt": "2026-12-15T12:18:45.582Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "重构输入框双弧额度仪为纯 CSS 原生圆角丝绸光带（0px 像素级对齐、柔和羽化渐隐、解耦 5h/周独立校准并排除对话正文误捕获）",
+  "notes": "修复热更新残留 ResizeObserver 导致输入框黑块 bug、严格隔离官方额度面板防误捕获串台，并将下弧周额度升级为星云紫粉丝绸渐变",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
@@ -24,12 +24,12 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "51c135233b37f95b7dba9fb78ee7cba2cf901ab2c50d8af1b11f7de47e54aedc",
-      "bytes": 146717
+      "sha256": "056cbde7f82c0a40b88c2b1560bedfb58e30377b307152b182e0b0de5bfa871a",
+      "bytes": 147645
     },
     "src/theme.css": {
-      "sha256": "9dbb71844d0a840cc25524bb62ec2d65810ee53d0144822345afba8b03acc0e2",
-      "bytes": 71478
+      "sha256": "12da9094f50c8da01c6aa776a5643a42fcf7a1434577e3dd4d4d949fd29cdb4c",
+      "bytes": 71482
     },
     "src/i18n.json": {
       "sha256": "ac617a01b2ad42aa14e26711f7d49cf1d62554e63a1c48b340c0f4b9fe9fc834",

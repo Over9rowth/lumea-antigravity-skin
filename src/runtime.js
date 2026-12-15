@@ -73,7 +73,7 @@
       try { window.__lm_aurora_stop(); } catch {}
       window.__lm_aurora_stop = null;
     }
-    for (const k of ['__lm_i18n_observer', '__lm_composer_ro', '__lm_footer_mo', '__lm_body_class_observer', '__lm_effort_observer', '__lm_quota_observer']) {
+    for (const k of ['__lm_i18n_observer', '__lm_composer_ro', '__lm_footer_mo', '__lm_body_class_observer', '__lm_effort_observer', '__lm_quota_observer', '__lm_quota_ro']) {
       if (window[k]) {
         try { window[k].disconnect(); } catch {}
         window[k] = null;
@@ -3088,7 +3088,7 @@
   // --------------------------------------------------------------------------
   // 6.5 输入框原生圆角丝绸双弧 Gemini 额度仪（A 被动读屏校准 + B 本地 SQLite 滚动跟进）
   // --------------------------------------------------------------------------
-  const QUOTA_ANCHOR_KEY = 'lm_gemini_quota_anchor_v1';
+  const QUOTA_ANCHOR_KEY = 'lm_gemini_quota_anchor_v2';
   const QUOTA_5H_MS = 5 * 3600 * 1000;
   const QUOTA_7D_MS = 7 * 86400 * 1000;
 
@@ -3153,25 +3153,41 @@
 
   function isExcludedQuotaNode(el) {
     if (!el || !el.closest) return false;
+    if (typeof isExcluded === 'function' && isExcluded(el)) return true;
     return !!el.closest(
-      '.surface-composer, .lm-quota-ring, .lm-quota-tip, #lm-token-modal, [class*="prose"], [data-testid*="message"], [data-testid*="turn"], pre, code'
+      '.surface-composer, .lm-quota-ring, .lm-quota-tip, #lm-token-modal, #lm-control-dock, [class*="prose"], [data-testid*="message"], [data-testid*="turn"], pre, code'
     );
+  }
+
+  function isOfficialQuotaContainer(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest('[data-base-ui-portal], [role="dialog"], [role="menu"], [data-modal-shell]')) {
+      return true;
+    }
+    let cur = el;
+    for (let i = 0; i < 8 && cur && cur !== document.body; i++) {
+      const t = (cur.textContent || '').trim();
+      if (t.length < 3000 && /(?:Models\s*&\s*Usage|模型与用量|Model\s*Quota|模型配额)/i.test(t)) {
+        return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
   }
 
   function findQuotaBlock(labelEl) {
     let cur = labelEl;
-    let fallback = null;
-    for (let i = 0; i < 5 && cur && cur !== document.body; i++) {
+    for (let i = 0; i < 4 && cur && cur !== document.body; i++) {
       const txt = (cur.textContent || '').trim();
-      if (/%/.test(txt) && txt.length < 260) {
-        const has5h = /five[\s-]*hour|5[\s-]*(?:hour|hr|h\b)|5\s*小时|五小时/i.test(txt);
-        const hasWk = /weekly|每周|周额度/i.test(txt);
+      const hasVal = /%/.test(txt) || !!(cur.querySelector && cur.querySelector('[role="progressbar"][aria-valuenow]'));
+      if (hasVal && txt.length < 220) {
+        const has5h = /(?:five[\s-]*hour|5[\s-]*(?:hour|hr))[\s\w-]*limit|5\s*小时剩余额度|5\s*小时额度/i.test(txt);
+        const hasWk = /weekly[\s\w-]*limit|每周剩余额度|每周额度/i.test(txt);
         if (!(has5h && hasWk)) return cur;
-        if (!fallback) fallback = cur;
       }
       cur = cur.parentElement;
     }
-    return fallback || labelEl.parentElement || labelEl;
+    return null;
   }
 
   function getContextText(el) {
@@ -3195,10 +3211,12 @@
       if (isExcludedQuotaNode(el) || el.children.length > 4) continue;
       const txt = (el.textContent || '').trim();
       if (!txt || txt.length > 90) continue;
-      const is5h = /five[\s-]*hour|5[\s-]*(?:hour|hr|h\b)|5\s*小时|五小时/i.test(txt);
-      const isWk = /weekly|每周|周额度/i.test(txt);
+      const is5h = /(?:five[\s-]*hour|5[\s-]*(?:hour|hr))[\s\w-]*limit|5\s*小时剩余额度|5\s*小时额度/i.test(txt);
+      const isWk = /weekly[\s\w-]*limit|每周剩余额度|每周额度/i.test(txt);
       if (!is5h && !isWk) continue;
+      if (!isOfficialQuotaContainer(el)) continue;
       const blk = findQuotaBlock(el);
+      if (!blk) continue;
       const blkTxt = (blk.textContent || '').trim();
       const pct = extractPercentFromBlock(blkTxt, blk);
       if (pct == null) continue;
@@ -3356,6 +3374,7 @@
 
   function setupComposerQuotaRings() {
     document.querySelectorAll('svg.lm-quota-ring').forEach((n) => n.remove());
+    try { localStorage.removeItem('lm_gemini_quota_anchor_v1'); } catch {}
     if (FEATURES.quotaRing === false) {
       root.removeAttribute('data-lm-quota-ring');
       root.removeAttribute('data-lm-q5-warn');
