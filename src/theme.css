@@ -2211,11 +2211,17 @@ html[data-lm-qw-warn="true"] {
   --lm-qw-end: var(--lm-q-warn-end);
 }
 
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox,
+html[data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"],
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border {
   overflow: visible !important;
 }
 
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox::before,
+html[data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"]::before,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::before,
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox::after,
+html[data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"]::after,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
   content: '' !important;
   position: absolute !important;
@@ -2234,11 +2240,17 @@ html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
   transition: opacity 240ms ease, --lm-q5-pct 480ms cubic-bezier(0.22, 1, 0.36, 1), --lm-qw-pct 480ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+html[data-lm-mode="dark"][data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox::before,
+html[data-lm-mode="dark"][data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"]::before,
 html[data-lm-mode="dark"][data-lm-quota-ring="on"] .surface-composer.bg-card-border::before,
+html[data-lm-mode="dark"][data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox::after,
+html[data-lm-mode="dark"][data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"]::after,
 html[data-lm-mode="dark"][data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
   opacity: 0.74 !important;
 }
 
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox::before,
+html[data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"]::before,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::before {
   clip-path: inset(0 0 calc(50% + 1.5px) 0) !important;
   background: linear-gradient(
@@ -2250,6 +2262,8 @@ html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::before {
   ) !important;
 }
 
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox::after,
+html[data-lm-quota-ring="on"] [id="antigravity.agentSidePanelInputBox"]::after,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
   clip-path: inset(calc(50% + 1.5px) 0 0 0) !important;
   background: linear-gradient(
@@ -2261,8 +2275,12 @@ html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
   ) !important;
 }
 
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox:hover::before,
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox:focus-within::before,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:hover::before,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:focus-within::before,
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox:hover::after,
+html[data-lm-quota-ring="on"] #antigravity\.agentSidePanelInputBox:focus-within::after,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:hover::after,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:focus-within::after {
   opacity: 1 !important;

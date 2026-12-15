@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.7",
-  "releasedAt": "2026-12-15T12:18:45.582Z",
+  "version": "1.2.8",
+  "releasedAt": "2026-12-15T12:21:52.353Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "修复热更新残留 ResizeObserver 导致输入框黑块 bug、严格隔离官方额度面板防误捕获串台，并将下弧周额度升级为星云紫粉丝绸渐变",
+  "notes": "修复输入框 #antigravity.agentSidePanelInputBox ID 权重覆盖导致下弧周额度显示旧暖黄旋转环的问题，全面切为星云紫粉丝绸渐变",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
@@ -28,8 +28,8 @@
       "bytes": 147645
     },
     "src/theme.css": {
-      "sha256": "12da9094f50c8da01c6aa776a5643a42fcf7a1434577e3dd4d4d949fd29cdb4c",
-      "bytes": 71482
+      "sha256": "b9a9d0bc333fd5f99bb799e5e781803678ab57838b98a932f5b98f3d5d9f28b0",
+      "bytes": 72983
     },
     "src/i18n.json": {
       "sha256": "ac617a01b2ad42aa14e26711f7d49cf1d62554e63a1c48b340c0f4b9fe9fc834",
