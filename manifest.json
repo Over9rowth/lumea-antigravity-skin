@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.11",
-  "releasedAt": "2026-12-15T12:48:51.649Z",
+  "version": "1.2.12",
+  "releasedAt": "2026-12-15T12:53:59.547Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "feat: restore pill with right-aligned context, dock official ring beside pill & refine popover aesthetics",
+  "notes": "feat: redesign context/quota popover into 3-col KPI + 2-col ring cards & fix scrollbar/colors",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
@@ -24,12 +24,12 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "cbf76dd5d47991832a48f6d5269b663e983d42b3715042a6d47def5721aac0ce",
-      "bytes": 149483
+      "sha256": "aa956f8bbf53e6e58e841116928a9ff10ca4945971e690eab850c01c8ea5dcde",
+      "bytes": 149492
     },
     "src/theme.css": {
-      "sha256": "4979edc4ee4968f8598c9af781b860b6339ca60ee6c47bfa8202d3e004fc352e",
-      "bytes": 84713
+      "sha256": "c4ce40269facca2c8d71092cde3cd09d45ede9c1a24af3cbe1d64721e118f2d1",
+      "bytes": 87893
     },
     "src/i18n.json": {
       "sha256": "0d183d0bb56f404d88e3531ce2120999cc86ae2ce90213b75d688c787638ece6",
