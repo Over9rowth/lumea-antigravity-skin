@@ -70,7 +70,7 @@ node cli.mjs verify
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `node cli.mjs install` | 安装至 `~/.gemini/lumea-skin`，配置调试端口、开机自启与 `SessionStart` 钩子，并和平停用冲突皮肤守护 |
+| `node cli.mjs install` | 安装至 `~/.gemini/lumea-skin`，配置调试端口与开机自启（零对话钩子、不占上下文），并和平停用冲突皮肤守护 |
 | `node cli.mjs update` | 立即从 GitHub 拉取 `manifest.json` 校验 SHA-256 并热更新（支持 `--check` 仅检查、`--force` 强制同步） |
 | `node cli.mjs autoupdate on\|off` | 开启或关闭后台自动静默热更新（默认每 6 小时检查一次，零 GitHub API 限流，自动保留本地偏好） |
 | `node cli.mjs verify` | 立即向已打开的 Antigravity 窗口注入并输出实时验收状态 |
@@ -79,7 +79,7 @@ node cli.mjs verify
 | `node cli.mjs fx on\|off` | 命令行开关极光流丝动效 |
 | `node cli.mjs doctor` | 检查版本号、更新状态、Node 版本、`node:sqlite`、守护进程与 CDP 端口连通性 |
 | `node cli.mjs release [patch\|minor\|major]` | 维护者发版辅助：递增版本号并重新计算全部核心文件的 SHA-256 写入 `manifest.json` |
-| `node cli.mjs uninstall` | 停用注入并无损还原窗口原貌，同时清理开机自启与钩子 |
+| `node cli.mjs uninstall` | 停用注入并无损还原窗口原貌，同时清理开机自启与历史残留钩子 |
 
 ---
 

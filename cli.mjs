@@ -356,32 +356,6 @@ async function writeAutostartAndLaunch(daemonPath) {
   return (await waitForDaemonAlive(1800)) || directPid;
 }
 
-function installSessionHook() {
-  const pluginDir = path.join(HOME, '.gemini', 'config', 'plugins', 'lumea-skin-hook');
-  try {
-    fs.mkdirSync(pluginDir, { recursive: true });
-    fs.writeFileSync(path.join(pluginDir, 'plugin.json'), JSON.stringify({
-      name: 'lumea-skin-hook',
-      displayName: '浮光 · Lumea 皮肤自动守护',
-      version: '1.0.0',
-      description: 'Antigravity 重启或开启新对话时自动唤醒浮光皮肤与实时性能遥测胶囊。',
-      author: { name: 'Over9rowth' }
-    }, null, 2) + '\n', 'utf8');
-    const cliTarget = path.join(INSTALL_DIR, 'cli.mjs');
-    fs.writeFileSync(path.join(pluginDir, 'hooks.json'), JSON.stringify({
-      'lumea-skin-lifecycle': {
-        SessionStart: [
-          {
-            type: 'command',
-            command: `node "${cliTarget}" ensure`,
-            timeout: 12
-          }
-        ]
-      }
-    }, null, 2) + '\n', 'utf8');
-  } catch {}
-}
-
 function removeSessionHook() {
   const pluginDir = path.join(HOME, '.gemini', 'config', 'plugins', 'lumea-skin-hook');
   try {
@@ -440,7 +414,7 @@ async function cmdInstall() {
   const shortcutStatus = patchWindowsShortcuts(true);
   const daemonPath = path.join(INSTALL_DIR, 'src', 'daemon.mjs');
   const pid = await writeAutostartAndLaunch(daemonPath);
-  installSessionHook();
+  removeSessionHook();
 
   await new Promise((r) => setTimeout(r, 800));
   const check = await evalOnPage('typeof window.__lm_state === "function" ? window.__lm_state() : null');
@@ -454,15 +428,6 @@ async function cmdInstall() {
     daemonPid: pid,
     live: check
   }, null, 2));
-}
-
-async function cmdEnsure() {
-  patchWindowsShortcuts(true);
-  const daemonPath = path.join(INSTALL_DIR, 'src', 'daemon.mjs');
-  if (!isDaemonAlive() && fs.existsSync(daemonPath)) {
-    await writeAutostartAndLaunch(daemonPath);
-  }
-  process.stdout.write('{}');
 }
 
 async function cmdVerify() {
@@ -572,7 +537,7 @@ async function cmdUpdate() {
     pauseCompetingSkins();
     patchArgvJson();
     patchWindowsShortcuts(true);
-    installSessionHook();
+    removeSessionHook();
     const daemonPath = path.join(targetDir, 'src', 'daemon.mjs');
     if (res.daemonRestartRequired || !isDaemonAlive()) {
       await writeAutostartAndLaunch(daemonPath);
@@ -639,7 +604,6 @@ async function cmdRelease() {
 }
 
 if (CMD === 'install') await cmdInstall();
-else if (CMD === 'ensure') await cmdEnsure();
 else if (CMD === 'update') await cmdUpdate();
 else if (CMD === 'autoupdate') await cmdAutoUpdateToggle(ARG1);
 else if (CMD === 'restart-daemon') await cmdRestartDaemon();
