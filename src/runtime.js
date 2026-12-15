@@ -131,11 +131,11 @@
       if (el) el.remove();
     }
     try {
-      const legacyNodes = document.querySelectorAll('[id^="yz-"], [id^="lumina-"], [id^="ag-"], .yz-effort-inline-wrap, .yz-effort-slider-card, .yz-quota-ring, .yz-quota-tip, .yz-ctx-counter');
+      const legacyNodes = document.querySelectorAll('[id^="yz-"], [id^="lumina-"], [id^="ag-"], .yz-effort-inline-wrap, .yz-effort-slider-card, .yz-quota-ring, .yz-quota-tip, .yz-ctx-counter, .lm-ctx-counter');
       for (let i = 0; i < legacyNodes.length; i++) legacyNodes[i].remove();
-      const legacyCls = document.querySelectorAll('.yz-effort-enhanced, .yz-effort-hidden-submenu, .yz-effort-target-row');
+      const legacyCls = document.querySelectorAll('.yz-effort-enhanced, .yz-effort-hidden-submenu, .yz-effort-target-row, .yz-footer-ctx-inline');
       for (let i = 0; i < legacyCls.length; i++) {
-        legacyCls[i].classList.remove('yz-effort-enhanced', 'yz-effort-hidden-submenu', 'yz-effort-target-row');
+        legacyCls[i].classList.remove('yz-effort-enhanced', 'yz-effort-hidden-submenu', 'yz-effort-target-row', 'yz-footer-ctx-inline');
       }
       const legacyAttrs = document.querySelectorAll('[data-yz-effort-tier], [data-yz-xhigh], [data-yz-quota-ring]');
       for (let i = 0; i < legacyAttrs.length; i++) {
@@ -152,6 +152,7 @@
 
   if (!ENABLED) {
     clearRuntimeHooks();
+  try { document.querySelectorAll('.lm-ctx-counter, .yz-ctx-counter').forEach((n) => n.remove()); } catch {}
     window.__lm_keydown_fn = null;
     window.__lm_settings_click_fn = null;
     for (const id of [
@@ -169,6 +170,8 @@
     try {
       const wraps = document.querySelectorAll('.lm-effort-inline-wrap, .lm-effort-slider-card, .lm-ctx-counter');
       for (let i = 0; i < wraps.length; i++) wraps[i].remove();
+      const inlineFooters = document.querySelectorAll('.lm-footer-ctx-inline');
+      for (let i = 0; i < inlineFooters.length; i++) inlineFooters[i].classList.remove('lm-footer-ctx-inline');
       const enhanced = document.querySelectorAll('.lm-effort-enhanced');
       for (let i = 0; i < enhanced.length; i++) enhanced[i].classList.remove('lm-effort-enhanced');
       const hiddenSub = document.querySelectorAll('.lm-effort-hidden-submenu');
@@ -652,7 +655,6 @@
       host.insertBefore(dock, anchor);
     }
     if (dirty) applyVisualPrefs();
-    renderContextCounters(window.__lm_last_metrics, document.getElementById('antigravity.agentSidePanelInputBox'));
   }
 
   // --------------------------------------------------------------------------
@@ -2204,7 +2206,18 @@
       const w = ch.getBoundingClientRect().width;
       if (w > 0) naturalLeft += Math.ceil(w);
     }
-    const rightWidth = rightGroup ? Math.ceil(rightGroup.getBoundingClientRect().width) : 0;
+    let rightWidth = 0;
+    if (rightGroup) {
+      let visibleRight = 0;
+      for (let i = 0; i < rightGroup.children.length; i++) {
+        const w = rightGroup.children[i].getBoundingClientRect().width;
+        if (w > 0) {
+          rightWidth += Math.ceil(w);
+          visibleRight++;
+        }
+      }
+      if (visibleRight > 1) rightWidth += (visibleRight - 1) * 4;
+    }
     const footerWidth = Math.floor(footer.getBoundingClientRect().width || footer.clientWidth || 0);
 
     if (pill && wasInLeft) pill.style.display = prevDisplay;
@@ -2256,99 +2269,6 @@
     return { pill, footer, leftGroup, avail };
   }
 
-  function renderContextCounters(metrics, activeBox) {
-    const inds = document.querySelectorAll('button[data-testid="context-usage-indicator"]');
-    if (!inds.length) return;
-    if (FEATURES.metrics === false) {
-      for (let i = 0; i < inds.length; i++) {
-        const next = inds[i].nextElementSibling;
-        if (next && next.classList && next.classList.contains('lm-ctx-counter')) next.remove();
-      }
-      return;
-    }
-
-    const warnTokens = Number(CFG.contextWarnTokens) || 220000;
-    for (let i = 0; i < inds.length; i++) {
-      const ind = inds[i];
-      const rawAria = ind.getAttribute('data-lm-orig-aria-label') || ind.getAttribute('aria-label') || '';
-      const pctM = rawAria.match(/(\d{1,3})\s*%/);
-      const nativePct = pctM ? Math.min(100, Math.max(0, parseInt(pctM[1], 10))) : null;
-
-      const indBox = ind.closest('.surface-composer');
-      const isActive =
-        !activeBox ||
-        !indBox ||
-        indBox === activeBox ||
-        indBox.id === 'antigravity.agentSidePanelInputBox';
-
-      let usedTokens = 0;
-      let limitTokens = 0;
-      let pct = nativePct;
-      if (isActive && metrics && metrics.ctxUsed > 0) {
-        usedTokens = metrics.ctxUsed;
-        limitTokens = metrics.ctxLimit || 0;
-        if (pct === null && limitTokens > 0) {
-          pct = Math.min(100, Math.round((usedTokens / limitTokens) * 100));
-        }
-      }
-
-      let badge =
-        ind.nextElementSibling && ind.nextElementSibling.classList.contains('lm-ctx-counter')
-          ? ind.nextElementSibling
-          : null;
-
-      if (usedTokens <= 0 && pct === null) {
-        if (badge) badge.style.display = 'none';
-        continue;
-      }
-
-      if (!badge) {
-        badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = 'lm-ctx-counter';
-        badge.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          try { ind.click(); } catch {}
-        });
-        ind.after(badge);
-      }
-
-      const boxW = indBox ? (indBox.getBoundingClientRect().width || window.innerWidth) : window.innerWidth;
-      let nextHtml = '';
-      if (boxW >= 480 && usedTokens > 0) {
-        nextHtml = `<span class="lm-ctx-len">${fmtK(usedTokens)}</span>`;
-        if (pct !== null) {
-          nextHtml += `<span class="lm-ctx-dot">·</span><span class="lm-ctx-pct">${pct}%</span>`;
-        }
-      } else {
-        nextHtml = `<span class="lm-ctx-pct">${pct !== null ? `${pct}%` : fmtK(usedTokens)}</span>`;
-      }
-
-      if (badge.getAttribute('data-sig') !== nextHtml) {
-        badge.setAttribute('data-sig', nextHtml);
-        badge.innerHTML = nextHtml;
-      }
-
-      const level =
-        pct !== null && pct >= 85
-          ? 'crit'
-          : ((pct !== null && pct >= 60) || usedTokens >= warnTokens)
-            ? 'warn'
-            : 'ok';
-      badge.setAttribute('data-ctx-level', level);
-
-      if (usedTokens > 0 && limitTokens > 0) {
-        badge.title = `上下文 ${fmtK(usedTokens)} / ${fmtK(limitTokens)} (${pct != null ? pct : Math.round((usedTokens / limitTokens) * 100)}%) · 点击查看窗口明细与模型用量`;
-      } else if (usedTokens > 0) {
-        badge.title = `上下文 ${fmtK(usedTokens)} · 点击查看窗口明细与模型用量`;
-      } else {
-        badge.title = `上下文窗口已用 ${pct}% · 点击查看窗口明细与模型用量`;
-      }
-      badge.style.display = 'inline-flex';
-    }
-  }
-
   function buildPillNodes(containerLeft, containerRight, m, tier) {
     const dot = document.createElement('span');
     dot.className = 'lm-pill-dot';
@@ -2357,6 +2277,7 @@
     const ctxPct = m.ctxLimit > 0 ? Math.min(100, Math.round((m.ctxUsed / m.ctxLimit) * 100)) : 0;
 
     if (tier === 'full' || tier === 'compact' || tier === 'wrapped') {
+      let hasItem = false;
       if (m.tokPerSec) {
         const item = document.createElement('span');
         item.className = 'lm-m-item';
@@ -2366,10 +2287,11 @@
         tps.textContent = `${Math.round(m.tokPerSec)}/s`;
         item.appendChild(tps);
         containerLeft.appendChild(item);
+        hasItem = true;
       }
 
       if ((tier === 'full' || tier === 'wrapped') && m.ttftSec != null) {
-        if (tier !== 'wrapped' && m.tokPerSec) containerRight.appendChild(makeSep());
+        if (tier !== 'wrapped' && hasItem) containerRight.appendChild(makeSep());
         const item = document.createElement('span');
         item.className = 'lm-m-item';
         item.appendChild(createTinyIcon('M8 4.5V8l2.3 1.4M8 14a6 6 0 100-12 6 6 0 000 12z'));
@@ -2378,31 +2300,11 @@
         ttft.textContent = `${m.ttftSec.toFixed(1)}s`;
         item.appendChild(ttft);
         containerRight.appendChild(item);
+        hasItem = true;
       }
 
-      if (m.tokPerSec || ((tier === 'full' || tier === 'wrapped') && m.ttftSec != null)) {
-        containerRight.appendChild(makeSep());
-      }
-
-      const item = document.createElement('span');
-      item.className = 'lm-m-item';
-      item.appendChild(createTinyIcon('M8 12.5V3.5M4.5 6.8L8 3.3l3.5 3.5'));
-      const out = document.createElement('span');
-      out.className = 'lm-m-out';
-      out.textContent = fmtK(m.outputTokens);
-      item.appendChild(out);
-      containerRight.appendChild(item);
-    } else {
-      if (m.tokPerSec) {
-        const item = document.createElement('span');
-        item.className = 'lm-m-item';
-        item.appendChild(createTinyIcon('M9.2 1.8L3.6 9.2h4.2L6.8 14.2l5.6-7.4H8.2z'));
-        const tps = document.createElement('span');
-        tps.className = 'lm-m-tps';
-        tps.textContent = `${Math.round(m.tokPerSec)}/s`;
-        item.appendChild(tps);
-        containerRight.appendChild(item);
-      } else {
+      if (tier === 'full' || tier === 'wrapped') {
+        if (hasItem) containerRight.appendChild(makeSep());
         const item = document.createElement('span');
         item.className = 'lm-m-item';
         item.appendChild(createTinyIcon('M8 12.5V3.5M4.5 6.8L8 3.3l3.5 3.5'));
@@ -2411,7 +2313,30 @@
         out.textContent = fmtK(m.outputTokens);
         item.appendChild(out);
         containerRight.appendChild(item);
+        hasItem = true;
       }
+
+      if (hasItem) containerRight.appendChild(makeSep());
+
+      const ctxWrap = document.createElement('span');
+      ctxWrap.className = 'lm-ctx-wrap';
+      const track = document.createElement('span');
+      track.className = 'lm-ctx-track';
+      const fill = document.createElement('span');
+      fill.className = 'lm-ctx-fill';
+      fill.style.width = `${ctxPct}%`;
+      track.appendChild(fill);
+      const ctxTxt = document.createElement('span');
+      ctxTxt.className = 'lm-m-ctx';
+      ctxTxt.textContent = `${ctxPct}%`;
+      ctxWrap.appendChild(track);
+      ctxWrap.appendChild(ctxTxt);
+      containerRight.appendChild(ctxWrap);
+    } else {
+      const ctxTxt = document.createElement('span');
+      ctxTxt.className = 'lm-m-ctx';
+      ctxTxt.textContent = `${ctxPct}%`;
+      containerRight.appendChild(ctxTxt);
     }
 
     const warnTokens = Number(CFG.contextWarnTokens) || 220000;
@@ -2421,8 +2346,6 @@
   function renderMetricsPill(data) {
     if (data !== undefined) window.__lm_last_metrics = data;
     const m = window.__lm_last_metrics;
-    const box = document.getElementById('antigravity.agentSidePanelInputBox');
-    renderContextCounters(m, box);
 
     const mounted = mountMetricsPill();
     if (!mounted) return;
@@ -2430,15 +2353,16 @@
 
     if (!m || !m.outputTokens) {
       pill.style.display = 'none';
+      footer.classList.remove('lm-footer-ctx-inline');
       return;
     }
 
     pill.title = FEATURES.dashboard !== false ? '悬停查看实时遥测 · 点击打开 Token 用量热力图' : '悬停查看实时遥测';
 
     const tierOrder =
-      avail >= 165 ? ['full', 'compact', 'micro', 'wrapped']
-        : avail >= 105 ? ['compact', 'micro', 'wrapped']
-          : avail >= 56 ? ['micro', 'wrapped']
+      avail >= 210 ? ['full', 'compact', 'micro', 'wrapped']
+        : avail >= 120 ? ['compact', 'micro', 'wrapped']
+          : avail >= 64 ? ['micro', 'wrapped']
             : ['wrapped'];
 
     let chosenTier = tierOrder[tierOrder.length - 1];
@@ -2477,6 +2401,7 @@
       }
     }
     pill.setAttribute('data-tier', chosenTier);
+    footer.classList.toggle('lm-footer-ctx-inline', chosenTier !== 'wrapped');
   }
 
   // --------------------------------------------------------------------------
@@ -3785,7 +3710,10 @@
       return;
     }
 
-    const zh = lookupTranslation(cur);
+    let zh = lookupTranslation(cur);
+    if ((!zh || zh === cur) && cur.trim() === 'Free' && parent.closest && parent.closest('[data-testid="context-usage-panel"]')) {
+      zh = cur.replace('Free', '可用余量');
+    }
     if (zh && zh !== cur) {
       origMap.set(node, { original: cur, translated: zh });
       node.nodeValue = zh;
@@ -3833,6 +3761,7 @@
   // 8. 启动注入、定时守护与 CLI 状态接口
   // --------------------------------------------------------------------------
   clearRuntimeHooks();
+  try { document.querySelectorAll('.lm-ctx-counter, .yz-ctx-counter').forEach((n) => n.remove()); } catch {}
   applyVisualPrefs();
   setupBodyThemeObserver();
   auroraController = setupAuroraCanvas();
@@ -3947,8 +3876,7 @@
     dockMounted: !!document.getElementById('lm-control-dock'),
     pillMounted: !!document.getElementById('lm-metrics-pill'),
     pillText: document.getElementById('lm-metrics-pill')?.textContent || '',
-    ctxCounterMounted: !!document.querySelector('.lm-ctx-counter'),
-    ctxCounterText: document.querySelector('.lm-ctx-counter')?.textContent || '',
+    footerCtxInline: !!document.querySelector('.lm-footer-ctx-inline'),
     quotaRingMounted: root.getAttribute('data-lm-quota-ring') === 'on' && !!document.querySelector('.surface-composer.bg-card-border'),
     quotaState: window.__lm_quota_state || null,
     dashboardDays: Object.keys((window.__lm_token_stats && window.__lm_token_stats.days) || {}).length,
