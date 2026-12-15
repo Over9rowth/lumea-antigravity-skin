@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.9",
-  "releasedAt": "2026-12-15T12:25:20.609Z",
+  "version": "1.2.10",
+  "releasedAt": "2026-12-15T12:38:11.158Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "适配官方 5h limit 精确文案并修复重置倒计时误匹配 5h 标签的问题",
+  "notes": "feat: move context length counter beside official ring & redesign context/quota popover",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
@@ -24,16 +24,16 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "1984364ff02696bd638ed30b101f6b2b630ac158b03e499096e05687e3d7c2b1",
-      "bytes": 147807
+      "sha256": "a359ca16037cea5f7516e55abe3f0c8691f612bd5cd50330faec00fa68ff404b",
+      "bytes": 152101
     },
     "src/theme.css": {
-      "sha256": "b9a9d0bc333fd5f99bb799e5e781803678ab57838b98a932f5b98f3d5d9f28b0",
-      "bytes": 72983
+      "sha256": "0b45c941c7ea13ef750176e9ab62cbad30ec96ab8ee80077a72bba8855730c68",
+      "bytes": 83000
     },
     "src/i18n.json": {
-      "sha256": "ac617a01b2ad42aa14e26711f7d49cf1d62554e63a1c48b340c0f4b9fe9fc834",
-      "bytes": 85470
+      "sha256": "0d183d0bb56f404d88e3531ce2120999cc86ae2ce90213b75d688c787638ece6",
+      "bytes": 85630
     }
   }
 }
