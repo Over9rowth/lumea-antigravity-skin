@@ -209,6 +209,18 @@ html[data-lm-mode="light"] {
     rgba(34, 52, 92, 0.10) 360deg
   );
   --lm-shadow-composer: 0 12px 32px -12px rgba(26, 40, 74, 0.14), 0 2px 8px -2px rgba(26, 40, 74, 0.06);
+  --lm-q5-start: #3B82F6;
+  --lm-q5-mid: #38BDF8;
+  --lm-q5-end: #2DD4BF;
+  --lm-qw-start: #7C5CFC;
+  --lm-qw-mid: #A855F7;
+  --lm-qw-end: #E3A05E;
+  --lm-q-warn-start: #F59E0B;
+  --lm-q-warn-end: #EF4444;
+  --lm-q-track: rgba(34, 52, 92, 0.10);
+  --lm-q-tip-bg: rgba(255, 255, 255, 0.90);
+  --lm-q-tip-border: rgba(34, 52, 92, 0.12);
+  --lm-q-tip-fg: #2A3447;
 
   --background: var(--lm-bg) !important;
   --content: transparent !important;
@@ -361,6 +373,18 @@ html:not([data-lm-mode="light"]):has(body.theme-dark) {
     rgba(255, 255, 255, 0.08) 360deg
   );
   --lm-shadow-composer: 0 18px 46px -18px rgba(0, 0, 0, 0.85), 0 2px 10px -2px rgba(0, 0, 0, 0.55);
+  --lm-q5-start: #5EEAD4;
+  --lm-q5-mid: #38BDF8;
+  --lm-q5-end: #60A5FA;
+  --lm-qw-start: #8B7CFF;
+  --lm-qw-mid: #C084FC;
+  --lm-qw-end: #F2BD78;
+  --lm-q-warn-start: #FBBF24;
+  --lm-q-warn-end: #F87171;
+  --lm-q-track: rgba(255, 255, 255, 0.08);
+  --lm-q-tip-bg: rgba(14, 16, 22, 0.88);
+  --lm-q-tip-border: rgba(255, 255, 255, 0.14);
+  --lm-q-tip-fg: #E6E8EF;
 
   --background: var(--lm-bg) !important;
   --content: transparent !important;
@@ -2159,4 +2183,128 @@ html[data-lm-mode="dark"] [data-testid="model-selector-effort-group"] + span[dat
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   filter: drop-shadow(0 0 6px rgba(176, 130, 255, 0.34));
+}
+
+/* ----------------------------------------------------------------------------
+ * 13. 输入框上下双弧 Gemini 额度仪（上弧=5h，下弧=周额度，均从左向右剩余占比）
+ * ---------------------------------------------------------------------------- */
+@keyframes lm-quota-pulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border {
+  overflow: visible !important;
+}
+
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
+  opacity: 0 !important;
+  animation: none !important;
+  display: none !important;
+}
+
+.lm-quota-ring {
+  position: absolute !important;
+  inset: -1.5px !important;
+  width: calc(100% + 3px) !important;
+  height: calc(100% + 3px) !important;
+  pointer-events: none !important;
+  z-index: 22 !important;
+  overflow: visible !important;
+  opacity: 0.72;
+  transition: opacity 240ms ease, filter 260ms ease;
+}
+
+.surface-composer.bg-card-border:hover .lm-quota-ring,
+.surface-composer.bg-card-border:focus-within .lm-quota-ring {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(75, 131, 227, 0.28));
+}
+
+html[data-lm-mode="dark"] .surface-composer.bg-card-border:hover .lm-quota-ring,
+html[data-lm-mode="dark"] .surface-composer.bg-card-border:focus-within .lm-quota-ring {
+  filter: drop-shadow(0 0 8px rgba(94, 234, 212, 0.30));
+}
+
+.lm-quota-ring path.lm-q-track {
+  fill: none !important;
+  stroke: var(--lm-q-track) !important;
+  stroke-width: 1.35 !important;
+  stroke-linecap: round !important;
+}
+
+.lm-quota-ring path.lm-q-fill {
+  fill: none !important;
+  stroke-width: 1.9 !important;
+  stroke-linecap: round !important;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.lm-quota-ring path.lm-q-fill.lm-q-critical {
+  animation: lm-quota-pulse 1.8s ease-in-out infinite;
+}
+
+.lm-quota-tip {
+  position: absolute !important;
+  top: -25px !important;
+  right: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: var(--lm-q-tip-bg) !important;
+  border: 1px solid var(--lm-q-tip-border) !important;
+  color: var(--lm-q-tip-fg) !important;
+  font-family: var(--lm-font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  z-index: 24 !important;
+  backdrop-filter: blur(10px) saturate(135%);
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.16);
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.surface-composer.bg-card-border:hover .lm-quota-tip {
+  opacity: 0.96;
+  transform: translateY(0);
+}
+
+.lm-quota-tip .lm-qt-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.lm-quota-tip .lm-qt-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+}
+
+.lm-quota-tip .lm-qt-dot-5h {
+  background: linear-gradient(135deg, var(--lm-q5-start), var(--lm-q5-end)) !important;
+}
+
+.lm-quota-tip .lm-qt-dot-wk {
+  background: linear-gradient(135deg, var(--lm-qw-start), var(--lm-qw-end)) !important;
+}
+
+.lm-quota-tip .lm-qt-dot-warn {
+  background: linear-gradient(135deg, var(--lm-q-warn-start), var(--lm-q-warn-end)) !important;
+}
+
+.lm-quota-tip .lm-qt-src {
+  opacity: 0.62 !important;
+  font-size: 10.5px !important;
+  padding-left: 4px !important;
+  border-left: 1px solid var(--lm-q-tip-border) !important;
 }

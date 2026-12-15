@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.4",
-  "releasedAt": "2026-12-15T11:47:16.865Z",
+  "version": "1.2.5",
+  "releasedAt": "2026-12-15T12:02:52.281Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "移除无用的 SessionStart 新对话检查钩子（零对话上下文占用），安装、更新与守护启动时自动清理历史残留钩子",
+  "notes": "新增输入框上下双弧 Gemini 5h/周剩余额度仪（零请求被动读屏校准 + 本地 SQLite 滚动估算，双主题自适应与低额预警）",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
       "bytes": 23405
     },
     "config.json": {
-      "sha256": "7ebf3fbeb895fef4747522cec8afa66c5ddb758a7d286b55c6094db7582200d2",
-      "bytes": 364
+      "sha256": "67e31dc9e2133208961b851964bbde52d16e597a1d63474bf3a9b86f39f59c0c",
+      "bytes": 450
     },
     "src/daemon.mjs": {
-      "sha256": "7e8c038e11a415e688d1e377ce6bcc7a1072e8f78153b36052c980f34c421a3f",
-      "bytes": 24767
+      "sha256": "2de11a3c58765a83f73f5a7e119130bce68bf7d1501452042296ba5fd06c79d7",
+      "bytes": 26663
     },
     "src/updater.mjs": {
       "sha256": "125d4d696d3a622db22d2863190040e9cf32ed3327b95ddfc74aa55f64e663ee",
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "92cb760875899cee2ae156b6a124d730a94e8fb7a4a4fb6c98d9bf084ab8d5b4",
-      "bytes": 133479
+      "sha256": "be3946bc850f76320f5809d83ce438f48d055ac2c0a0aebb6d410c64ec0e243c",
+      "bytes": 149886
     },
     "src/theme.css": {
-      "sha256": "475dd48f01192d3f630098108540df289504d556a3af28426033f18e4cd42276",
-      "bytes": 65668
+      "sha256": "c9882eb52055b774178f6e9ee416f67da6c142d58b3dab202e51cde91a0827cb",
+      "bytes": 70071
     },
     "src/i18n.json": {
       "sha256": "ac617a01b2ad42aa14e26711f7d49cf1d62554e63a1c48b340c0f4b9fe9fc834",

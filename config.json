@@ -6,6 +6,8 @@
   "fontSize": "15.5px",
   "contextWarnTokens": 220000,
   "dailyTokenBudget": 0,
+  "quota5hNetBudget": 4000000,
+  "quota7dNetBudget": 20000000,
   "autoUpdate": true,
   "autoUpdateIntervalHours": 6,
   "features": {
@@ -15,6 +17,7 @@
     "dashboard": true,
     "healer": true,
     "i18n": true,
-    "toolbar": true
+    "toolbar": true,
+    "quotaRing": true
   }
 }
