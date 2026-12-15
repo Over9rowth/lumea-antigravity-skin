@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.8",
-  "releasedAt": "2026-12-15T12:21:52.353Z",
+  "version": "1.2.9",
+  "releasedAt": "2026-12-15T12:25:20.609Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "修复输入框 #antigravity.agentSidePanelInputBox ID 权重覆盖导致下弧周额度显示旧暖黄旋转环的问题，全面切为星云紫粉丝绸渐变",
+  "notes": "适配官方 5h limit 精确文案并修复重置倒计时误匹配 5h 标签的问题",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
@@ -24,8 +24,8 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "056cbde7f82c0a40b88c2b1560bedfb58e30377b307152b182e0b0de5bfa871a",
-      "bytes": 147645
+      "sha256": "1984364ff02696bd638ed30b101f6b2b630ac158b03e499096e05687e3d7c2b1",
+      "bytes": 147807
     },
     "src/theme.css": {
       "sha256": "b9a9d0bc333fd5f99bb799e5e781803678ab57838b98a932f5b98f3d5d9f28b0",
