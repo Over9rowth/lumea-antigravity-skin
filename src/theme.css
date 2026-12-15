@@ -9,6 +9,18 @@
   inherits: false;
 }
 
+@property --lm-q5-pct {
+  syntax: '<percentage>';
+  initial-value: 100%;
+  inherits: true;
+}
+
+@property --lm-qw-pct {
+  syntax: '<percentage>';
+  initial-value: 100%;
+  inherits: true;
+}
+
 @keyframes lm-edge-glide {
   to {
     --lm-edge-angle: 470deg;
@@ -209,15 +221,14 @@ html[data-lm-mode="light"] {
     rgba(34, 52, 92, 0.10) 360deg
   );
   --lm-shadow-composer: 0 12px 32px -12px rgba(26, 40, 74, 0.14), 0 2px 8px -2px rgba(26, 40, 74, 0.06);
-  --lm-q5-start: #3B82F6;
-  --lm-q5-mid: #38BDF8;
-  --lm-q5-end: #2DD4BF;
-  --lm-qw-start: #7C5CFC;
-  --lm-qw-mid: #A855F7;
-  --lm-qw-end: #E3A05E;
-  --lm-q-warn-start: #F59E0B;
-  --lm-q-warn-end: #EF4444;
-  --lm-q-track: rgba(34, 52, 92, 0.10);
+  --lm-q5-start: rgba(59, 130, 246, 0.86);
+  --lm-q5-mid: rgba(56, 189, 248, 0.82);
+  --lm-q5-end: rgba(45, 212, 191, 0.78);
+  --lm-qw-start: rgba(124, 92, 252, 0.84);
+  --lm-qw-mid: rgba(168, 85, 247, 0.78);
+  --lm-qw-end: rgba(227, 160, 94, 0.78);
+  --lm-q-warn-start: rgba(245, 158, 11, 0.86);
+  --lm-q-warn-end: rgba(239, 68, 68, 0.84);
   --lm-q-tip-bg: rgba(255, 255, 255, 0.90);
   --lm-q-tip-border: rgba(34, 52, 92, 0.12);
   --lm-q-tip-fg: #2A3447;
@@ -373,15 +384,14 @@ html:not([data-lm-mode="light"]):has(body.theme-dark) {
     rgba(255, 255, 255, 0.08) 360deg
   );
   --lm-shadow-composer: 0 18px 46px -18px rgba(0, 0, 0, 0.85), 0 2px 10px -2px rgba(0, 0, 0, 0.55);
-  --lm-q5-start: #5EEAD4;
-  --lm-q5-mid: #38BDF8;
-  --lm-q5-end: #60A5FA;
-  --lm-qw-start: #8B7CFF;
-  --lm-qw-mid: #C084FC;
-  --lm-qw-end: #F2BD78;
-  --lm-q-warn-start: #FBBF24;
-  --lm-q-warn-end: #F87171;
-  --lm-q-track: rgba(255, 255, 255, 0.08);
+  --lm-q5-start: rgba(94, 234, 212, 0.86);
+  --lm-q5-mid: rgba(56, 189, 248, 0.82);
+  --lm-q5-end: rgba(96, 165, 250, 0.80);
+  --lm-qw-start: rgba(139, 124, 255, 0.86);
+  --lm-qw-mid: rgba(192, 132, 252, 0.80);
+  --lm-qw-end: rgba(242, 189, 120, 0.78);
+  --lm-q-warn-start: rgba(251, 191, 36, 0.88);
+  --lm-q-warn-end: rgba(248, 113, 113, 0.84);
   --lm-q-tip-bg: rgba(14, 16, 22, 0.88);
   --lm-q-tip-border: rgba(255, 255, 255, 0.14);
   --lm-q-tip-fg: #E6E8EF;
@@ -2186,87 +2196,101 @@ html[data-lm-mode="dark"] [data-testid="model-selector-effort-group"] + span[dat
 }
 
 /* ----------------------------------------------------------------------------
- * 13. 输入框上下双弧 Gemini 额度仪（上弧=5h，下弧=周额度，均从左向右剩余占比）
+ * 13. 输入框原生圆角丝绸双弧 Gemini 额度仪（0px 像素级对齐 + 羽化渐隐）
+ *     ::before = 上弧（5h 剩余额度），::after = 下弧（周剩余额度）
  * ---------------------------------------------------------------------------- */
-@keyframes lm-quota-pulse {
-  0%, 100% { opacity: 0.72; }
-  50% { opacity: 1; }
+html[data-lm-q5-warn="true"] {
+  --lm-q5-start: var(--lm-q-warn-start);
+  --lm-q5-mid: var(--lm-q-warn-start);
+  --lm-q5-end: var(--lm-q-warn-end);
+}
+
+html[data-lm-qw-warn="true"] {
+  --lm-qw-start: var(--lm-q-warn-start);
+  --lm-qw-mid: var(--lm-q-warn-start);
+  --lm-qw-end: var(--lm-q-warn-end);
 }
 
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border {
   overflow: visible !important;
 }
 
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::before,
 html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
-  opacity: 0 !important;
-  animation: none !important;
-  display: none !important;
-}
-
-.lm-quota-ring {
+  content: '' !important;
   position: absolute !important;
-  inset: -1.5px !important;
-  width: calc(100% + 3px) !important;
-  height: calc(100% + 3px) !important;
+  inset: -1px !important;
+  border-radius: inherit !important;
+  padding: 1.5px !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
   pointer-events: none !important;
-  z-index: 22 !important;
-  overflow: visible !important;
-  opacity: 0.72;
-  transition: opacity 240ms ease, filter 260ms ease;
+  z-index: 20 !important;
+  opacity: 0.76 !important;
+  animation: none !important;
+  display: block !important;
+  transition: opacity 240ms ease, --lm-q5-pct 480ms cubic-bezier(0.22, 1, 0.36, 1), --lm-qw-pct 480ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.surface-composer.bg-card-border:hover .lm-quota-ring,
-.surface-composer.bg-card-border:focus-within .lm-quota-ring {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(75, 131, 227, 0.28));
+html[data-lm-mode="dark"][data-lm-quota-ring="on"] .surface-composer.bg-card-border::before,
+html[data-lm-mode="dark"][data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
+  opacity: 0.74 !important;
 }
 
-html[data-lm-mode="dark"] .surface-composer.bg-card-border:hover .lm-quota-ring,
-html[data-lm-mode="dark"] .surface-composer.bg-card-border:focus-within .lm-quota-ring {
-  filter: drop-shadow(0 0 8px rgba(94, 234, 212, 0.30));
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::before {
+  clip-path: inset(0 0 calc(50% + 1.5px) 0) !important;
+  background: linear-gradient(
+    90deg,
+    var(--lm-q5-start) 0%,
+    var(--lm-q5-mid) calc(var(--lm-q5-pct) * 0.55),
+    var(--lm-q5-end) var(--lm-q5-pct),
+    transparent calc(var(--lm-q5-pct) + 5%)
+  ) !important;
 }
 
-.lm-quota-ring path.lm-q-track {
-  fill: none !important;
-  stroke: var(--lm-q-track) !important;
-  stroke-width: 1.35 !important;
-  stroke-linecap: round !important;
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border::after {
+  clip-path: inset(calc(50% + 1.5px) 0 0 0) !important;
+  background: linear-gradient(
+    90deg,
+    var(--lm-qw-start) 0%,
+    var(--lm-qw-mid) calc(var(--lm-qw-pct) * 0.55),
+    var(--lm-qw-end) var(--lm-qw-pct),
+    transparent calc(var(--lm-qw-pct) + 5%)
+  ) !important;
 }
 
-.lm-quota-ring path.lm-q-fill {
-  fill: none !important;
-  stroke-width: 1.9 !important;
-  stroke-linecap: round !important;
-  transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
-}
-
-.lm-quota-ring path.lm-q-fill.lm-q-critical {
-  animation: lm-quota-pulse 1.8s ease-in-out infinite;
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:hover::before,
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:focus-within::before,
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:hover::after,
+html[data-lm-quota-ring="on"] .surface-composer.bg-card-border:focus-within::after {
+  opacity: 1 !important;
 }
 
 .lm-quota-tip {
   position: absolute !important;
-  top: -25px !important;
-  right: 10px !important;
+  top: -23px !important;
+  right: 12px !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  padding: 2px 9px !important;
+  gap: 7px !important;
+  padding: 1.5px 8px !important;
   border-radius: 999px !important;
   background: var(--lm-q-tip-bg) !important;
   border: 1px solid var(--lm-q-tip-border) !important;
   color: var(--lm-q-tip-fg) !important;
   font-family: var(--lm-font-sans) !important;
-  font-size: 11px !important;
+  font-size: 10.5px !important;
   font-weight: 500 !important;
-  line-height: 1.45 !important;
+  line-height: 1.4 !important;
   letter-spacing: 0.01em !important;
   white-space: nowrap !important;
   pointer-events: none !important;
   user-select: none !important;
   z-index: 24 !important;
   backdrop-filter: blur(10px) saturate(135%);
-  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
   opacity: 0;
   transform: translateY(3px);
   transition: opacity 200ms ease, transform 200ms ease;
@@ -2284,8 +2308,8 @@ html[data-lm-mode="dark"] .surface-composer.bg-card-border:focus-within .lm-quot
 }
 
 .lm-quota-tip .lm-qt-dot {
-  width: 6px !important;
-  height: 6px !important;
+  width: 5.5px !important;
+  height: 5.5px !important;
   border-radius: 50% !important;
   flex-shrink: 0 !important;
 }
@@ -2304,7 +2328,7 @@ html[data-lm-mode="dark"] .surface-composer.bg-card-border:focus-within .lm-quot
 
 .lm-quota-tip .lm-qt-src {
   opacity: 0.62 !important;
-  font-size: 10.5px !important;
-  padding-left: 4px !important;
+  font-size: 10px !important;
+  padding-left: 5px !important;
   border-left: 1px solid var(--lm-q-tip-border) !important;
 }

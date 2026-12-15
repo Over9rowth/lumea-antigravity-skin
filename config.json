@@ -6,8 +6,8 @@
   "fontSize": "15.5px",
   "contextWarnTokens": 220000,
   "dailyTokenBudget": 0,
-  "quota5hNetBudget": 4000000,
-  "quota7dNetBudget": 20000000,
+  "quota5hNetBudget": 6000000,
+  "quota7dNetBudget": 32000000,
   "autoUpdate": true,
   "autoUpdateIntervalHours": 6,
   "features": {

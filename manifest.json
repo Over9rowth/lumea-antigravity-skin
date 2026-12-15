@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "name": "lumea-antigravity-skin",
-  "version": "1.2.5",
-  "releasedAt": "2026-12-15T12:02:52.281Z",
+  "version": "1.2.6",
+  "releasedAt": "2026-12-15T12:11:39.244Z",
   "repo": "Over9rowth/lumea-antigravity-skin",
   "branch": "main",
-  "notes": "新增输入框上下双弧 Gemini 5h/周剩余额度仪（零请求被动读屏校准 + 本地 SQLite 滚动估算，双主题自适应与低额预警）",
+  "notes": "重构输入框双弧额度仪为纯 CSS 原生圆角丝绸光带（0px 像素级对齐、柔和羽化渐隐、解耦 5h/周独立校准并排除对话正文误捕获）",
   "files": {
     "cli.mjs": {
       "sha256": "7be5e5123bb8b8125447317f275a9d4538955b605f903e896fbd521e40df7c52",
       "bytes": 23405
     },
     "config.json": {
-      "sha256": "67e31dc9e2133208961b851964bbde52d16e597a1d63474bf3a9b86f39f59c0c",
+      "sha256": "2f40747ab322e4c46519a3c2dff2d5f959445c551ed3ae83f94071bb3be74bed",
       "bytes": 450
     },
     "src/daemon.mjs": {
@@ -24,12 +24,12 @@
       "bytes": 12049
     },
     "src/runtime.js": {
-      "sha256": "be3946bc850f76320f5809d83ce438f48d055ac2c0a0aebb6d410c64ec0e243c",
-      "bytes": 149886
+      "sha256": "51c135233b37f95b7dba9fb78ee7cba2cf901ab2c50d8af1b11f7de47e54aedc",
+      "bytes": 146717
     },
     "src/theme.css": {
-      "sha256": "c9882eb52055b774178f6e9ee416f67da6c142d58b3dab202e51cde91a0827cb",
-      "bytes": 70071
+      "sha256": "9dbb71844d0a840cc25524bb62ec2d65810ee53d0144822345afba8b03acc0e2",
+      "bytes": 71478
     },
     "src/i18n.json": {
       "sha256": "ac617a01b2ad42aa14e26711f7d49cf1d62554e63a1c48b340c0f4b9fe9fc834",
